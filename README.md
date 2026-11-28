@@ -1,31 +1,47 @@
-Revlo is a smart vehicle ownership platform that helps users track real mileage, fuel consumption, service history, and vehicle health from day one.
-It turns everyday vehicle usage into verified digital records, helping owners save money and get better resale value.
-Revlo is built for people who use vehicles every day and want clarity instead of guesswork.
+# Revlo — Smart Vehicle Ownership Platform
 
-Core Features:
+**Know Your Vehicle. Own Your Journey.**
 
- Real-Time Mileage Tracking
+Revlo is a smart vehicle ownership platform designed to help users track, understand, and manage their vehicles through digital records and actionable insights.
 
- Fuel Analytics & Cost Insights
+It brings together mileage tracking, fuel analytics, service history, and vehicle health information to make everyday vehicle ownership more transparent and data-driven.
 
- Digital Service & Repair Records
+## Core Features
 
- Vehicle Health Insights
+- **Mileage Tracking** — Monitor vehicle mileage and usage.
+- **Fuel Analytics & Cost Insights** — Understand fuel consumption, fuel expenses, and running costs.
+- **Digital Service & Repair Records** — Maintain an organized vehicle maintenance history.
+- **Vehicle Health Insights** — Access information to support vehicle maintenance decisions.
+- **Digital Vehicle History** — Build a structured record of vehicle usage and maintenance.
+- **Resale Value Support** — Use documented vehicle history to support more transparent resale decisions.
 
- Higher & Fair Resale Value
+## What Revlo Aims to Solve
 
- Secure and Private Data.
- 
- With Revlo, users can:
+Vehicle owners often manage fuel expenses, maintenance records, mileage information, and repair history across different places.
 
-Track real-time mileage while riding or driving.
+Revlo aims to bring these records together in one platform, helping owners:
 
-Analyze fuel consumption and fuel cost.
+- Understand their vehicle's running costs.
+- Maintain organized service and repair records.
+- Make better-informed maintenance decisions.
+- Build a more complete vehicle history.
+- Improve transparency when selling a vehicle.
 
-Maintain digital service and repair records.
+## Technology Stack
 
-Book vehicle services through the platform.
+- **Backend:** PHP
+- **Database:** MySQL / MariaDB
+- **Frontend:** HTML, CSS, JavaScript
+- **Platform:** Progressive Web App (PWA)
 
-Generate a trusted vehicle history.
+## Project
 
-Sell vehicles with verified data and better resale value.
+Revlo V1 is a working web application deployed at:
+
+**https://revlo.cc**
+
+This repository contains the V1 project snapshot.
+
+## Vision
+
+To build a connected vehicle ownership platform that turns everyday vehicle usage into useful, structured digital intelligence.
