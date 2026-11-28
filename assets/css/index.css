@@ -1,0 +1,5191 @@
+/* ==========================================================
+   REVLO — HERO EXPERIENCE
+   Direction:
+   Money Hook + Cinematic Intelligence
+
+   Works with:
+   - Hero HTML
+   - Mileage Reality Check™
+   - Revlo Intelligence flow
+   - Product dashboard preview
+
+   NOTE:
+   JavaScript is intentionally NOT included here.
+========================================================== */
+
+
+/* ==========================================================
+   01. ROOT VARIABLES
+========================================================== */
+
+:root {
+
+    --revlo-ink: #101114;
+    --revlo-ink-soft: rgba(16, 17, 20, .66);
+    --revlo-ink-muted: rgba(16, 17, 20, .46);
+    --revlo-ink-faint: rgba(16, 17, 20, .09);
+
+    --revlo-paper: #ffffff;
+    --revlo-paper-soft: #f7f8fa;
+
+    --revlo-panel: #0d1117;
+    --revlo-panel-2: #121821;
+
+    --revlo-blue: #2563eb;
+    --revlo-blue-dark: #1d4ed8;
+    --revlo-blue-light: #60a5fa;
+
+    --revlo-indigo: #6366f1;
+
+    --revlo-success: #16a36a;
+    --revlo-success-soft: rgba(22, 163, 106, .12);
+
+    --revlo-danger: #ef4444;
+    --revlo-danger-soft: rgba(239, 68, 68, .10);
+
+    --revlo-border: rgba(16, 17, 20, .10);
+    --revlo-white-border: rgba(255, 255, 255, .10);
+
+    --revlo-display:
+        "Space Grotesk",
+        "DM Sans",
+        Inter,
+        system-ui,
+        sans-serif;
+
+    --revlo-body:
+        "Space Grotesk",
+        "DM Sans",
+        Inter,
+        system-ui,
+        sans-serif;
+
+    --revlo-mono:
+        "JetBrains Mono",
+        "DM Mono",
+        monospace;
+
+    --revlo-ease:
+        cubic-bezier(.4, 0, .2, 1);
+
+    --revlo-ease-out:
+        cubic-bezier(.16, 1, .3, 1);
+
+}
+
+
+/* ==========================================================
+   02. HERO SHELL
+========================================================== */
+
+.hero {
+
+    position: relative;
+
+    width: 100%;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            900px 650px at 82% 4%,
+            rgba(37, 99, 235, .075),
+            transparent 70%
+        ),
+        radial-gradient(
+            700px 520px at 10% 45%,
+            rgba(99, 102, 241, .045),
+            transparent 70%
+        ),
+        #ffffff;
+
+    color: var(--revlo-ink);
+
+    padding:
+        5.5rem
+        0
+        5rem;
+
+}
+
+
+/* ==========================================================
+   03. CONTAINER
+========================================================== */
+
+.hero-container {
+
+    position: relative;
+
+    z-index: 3;
+
+    width: min(
+        1240px,
+        calc(100% - 3rem)
+    );
+
+    margin: 0 auto;
+
+}
+
+
+/* ==========================================================
+   04. BACKGROUND
+========================================================== */
+
+.hero-backdrop {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 0;
+
+    pointer-events: none;
+
+    overflow: hidden;
+
+}
+
+
+/* CINEMATIC INTELLIGENCE MOTION */
+
+.hero-motion {
+
+    position: absolute;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    opacity: 0;
+
+    z-index: 0;
+
+    transition:
+        opacity .8s ease,
+        filter .8s ease,
+        transform 1.2s ease;
+
+    background: #ffffff;
+
+}
+
+.hero-motion.is-ready {
+
+    opacity: 1;
+
+}
+
+.hero-motion-video {
+
+    position: absolute;
+
+    inset: -3%;
+
+    width: 106%;
+
+    height: 106%;
+
+    object-fit: cover;
+
+    opacity: .12;
+
+    filter:
+        saturate(.18)
+        contrast(.9)
+        brightness(1.08)
+        blur(1.2px);
+
+    transform: scale(1.015);
+
+    transition:
+        opacity .8s ease,
+        transform 6s ease;
+
+}
+
+.hero-motion-video.is-fading {
+
+    opacity: 0;
+
+}
+
+.hero-motion.is-playing .hero-motion-video {
+
+    transform: scale(1.045);
+
+}
+
+.hero-motion-wash {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        radial-gradient(
+            ellipse 58% 62% at 50% 44%,
+            rgba(255,255,255,.30) 0%,
+            rgba(255,255,255,.72) 48%,
+            rgba(255,255,255,.96) 82%,
+            #ffffff 100%
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.96) 0%,
+            rgba(255,255,255,.52) 34%,
+            rgba(255,255,255,.50) 66%,
+            rgba(255,255,255,.96) 100%
+        );
+
+}
+
+.hero-motion-data {
+
+    position: absolute;
+
+    display: flex;
+    flex-direction: column;
+    gap: .22rem;
+
+    padding: .55rem .7rem;
+
+    border: 1px solid rgba(37,99,235,.10);
+    border-radius: 10px;
+
+    background: rgba(255,255,255,.28);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    color: rgba(16,17,20,.36);
+
+    opacity: 0;
+    transform: translateY(8px);
+
+    transition:
+        opacity .55s ease,
+        transform .7s ease;
+
+    pointer-events: none;
+}
+
+.hero-motion-data.is-visible {
+
+    opacity: 1;
+    transform: translateY(0);
+
+}
+
+.hero-motion-label {
+
+    font-size: .52rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+
+}
+
+.hero-motion-data strong {
+
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+
+}
+
+.hero-motion-data--one {
+    left: 8%;
+    top: 25%;
+}
+
+.hero-motion-data--two {
+    right: 8%;
+    top: 30%;
+}
+
+.hero-motion-data--three {
+    right: 7%;
+    bottom: 27%;
+}
+
+.hero-motion-data--four {
+    left: 7%;
+    bottom: 22%;
+}
+
+.hero-motion-data--five {
+    right: 11%;
+    bottom: 16%;
+}
+
+.hero-motion-scan {
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(37,99,235,.10),
+        transparent
+    );
+
+    opacity: .45;
+    transform: translateY(-10vh);
+
+}
+
+.hero-motion.is-playing .hero-motion-scan {
+
+    animation: heroMotionScan 7s linear infinite;
+
+}
+
+.hero-motion.is-quiet {
+
+    opacity: .18;
+    filter: saturate(.7);
+
+}
+
+.hero-motion.is-quiet .hero-motion-video {
+
+    opacity: .045;
+
+}
+
+@keyframes heroMotionScan {
+
+    0% {
+        transform: translateY(-10vh);
+    }
+
+    100% {
+        transform: translateY(110vh);
+    }
+
+}
+
+/* GRID */
+
+.hero-grid-lines {
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(16, 17, 20, .035) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(16, 17, 20, .035) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        64px 64px;
+
+    mask-image:
+        radial-gradient(
+            ellipse 70% 55% at 70% 20%,
+            #000 0%,
+            transparent 76%
+        );
+
+    -webkit-mask-image:
+        radial-gradient(
+            ellipse 70% 55% at 70% 20%,
+            #000 0%,
+            transparent 76%
+        );
+
+    opacity: .55;
+
+}
+
+
+/* AMBIENT ORBS */
+
+.hero-bg-orb {
+
+    position: absolute;
+
+    border-radius: 50%;
+
+    filter: blur(70px);
+
+    opacity: .65;
+
+    animation:
+        heroOrbFloat
+        18s
+        ease-in-out
+        infinite;
+
+}
+
+
+.hero-bg-orb--one {
+
+    width: 520px;
+
+    height: 520px;
+
+    top: -250px;
+
+    right: -120px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(37, 99, 235, .16),
+            transparent 70%
+        );
+
+}
+
+
+.hero-bg-orb--two {
+
+    width: 380px;
+
+    height: 380px;
+
+    left: -230px;
+
+    top: 38%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(99, 102, 241, .075),
+            transparent 70%
+        );
+
+    animation-delay: -6s;
+
+}
+
+
+.hero-bg-orb--three {
+
+    width: 300px;
+
+    height: 300px;
+
+    right: 25%;
+
+    bottom: -180px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(96, 165, 250, .06),
+            transparent 70%
+        );
+
+    animation-delay: -11s;
+
+}
+
+
+@keyframes heroOrbFloat {
+
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    50% {
+        transform: translate3d(-20px, 24px, 0);
+    }
+
+}
+
+
+/* ==========================================================
+   05. HERO INTRO
+========================================================== */
+
+.hero-intro {
+
+    position: relative;
+
+    max-width: 900px;
+
+    margin:
+        0
+        auto
+        4.5rem;
+
+    text-align: center;
+
+}
+
+
+/* EYEBROW */
+
+.hero-eyebrow {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: .65rem;
+
+    margin-bottom: 1.6rem;
+
+    padding:
+        .48rem
+        .75rem
+        .48rem
+        .6rem;
+
+    border:
+        1px solid
+        rgba(37, 99, 235, .16);
+
+    border-radius: 999px;
+
+    background:
+        rgba(37, 99, 235, .055);
+
+    color:
+        var(--revlo-blue-dark);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .68rem;
+
+    font-weight: 700;
+
+    letter-spacing: .055em;
+
+    text-transform: uppercase;
+
+}
+
+
+.hero-eyebrow-dot {
+
+    width: 7px;
+
+    height: 7px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+
+    background:
+        var(--revlo-success);
+
+    box-shadow:
+        0 0 0 5px
+        rgba(22, 163, 106, .10);
+
+    animation:
+        heroStatusPulse
+        2s
+        ease-in-out
+        infinite;
+
+}
+
+
+.hero-eyebrow-status {
+
+    margin-left: .15rem;
+
+    padding:
+        .24rem
+        .48rem;
+
+    border-radius: 999px;
+
+    background:
+        rgba(16, 17, 20, .055);
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-size: .58rem;
+
+}
+
+
+@keyframes heroStatusPulse {
+
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 4px
+            rgba(22, 163, 106, .08);
+    }
+
+    50% {
+        box-shadow:
+            0 0 0 8px
+            rgba(22, 163, 106, 0);
+    }
+
+}
+
+
+/* ==========================================================
+   HERO TITLE
+========================================================== */
+
+.hero-title {
+
+    max-width: 880px;
+
+    margin:
+        0
+        auto
+        1.35rem;
+
+    font-family:
+        var(--revlo-display);
+
+    font-size:
+        clamp(
+            3.4rem,
+            7vw,
+            6rem
+        );
+
+    line-height: .94;
+
+    letter-spacing:
+        -.065em;
+
+    font-weight: 800;
+
+    color:
+        var(--revlo-ink);
+
+}
+
+
+.hero-title-accent {
+
+    display: inline;
+
+    background:
+        linear-gradient(
+            110deg,
+            #101114 0%,
+            #2563eb 48%,
+            #6366f1 100%
+        );
+
+    -webkit-background-clip: text;
+
+    background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+
+    color: transparent;
+
+}
+
+
+/* ==========================================================
+   HERO LEDE
+========================================================== */
+
+.hero-lede {
+
+    max-width: 640px;
+
+    margin:
+        0
+        auto
+        2rem;
+
+    font-family:
+        var(--revlo-body);
+
+    font-size:
+        clamp(
+            1rem,
+            1.5vw,
+            1.08rem
+        );
+
+    line-height: 1.7;
+
+    color:
+        var(--revlo-ink-soft);
+
+}
+
+
+/* ==========================================================
+   HERO ACTIONS
+========================================================== */
+
+.hero-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: .8rem;
+
+    flex-wrap: wrap;
+
+    margin-bottom: 1.2rem;
+
+}
+
+
+.hero-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: .65rem;
+
+    min-height: 50px;
+
+    padding:
+        .85rem
+        1.3rem;
+
+    border-radius: 10px;
+
+    text-decoration: none;
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .86rem;
+
+    font-weight: 700;
+
+    transition:
+        transform .25s var(--revlo-ease),
+        box-shadow .25s var(--revlo-ease),
+        background .25s var(--revlo-ease),
+        border-color .25s var(--revlo-ease);
+
+}
+
+
+.hero-btn--primary {
+
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            #3b82f6 0%,
+            #2563eb 50%,
+            #1d4ed8 100%
+        );
+
+    box-shadow:
+        0 12px 28px
+        rgba(37, 99, 235, .24);
+
+}
+
+
+.hero-btn--primary:hover {
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 18px 36px
+        rgba(37, 99, 235, .32);
+
+}
+
+
+.hero-btn--secondary {
+
+    color:
+        var(--revlo-ink);
+
+    background:
+        rgba(255, 255, 255, .72);
+
+    border:
+        1px solid
+        var(--revlo-border);
+
+}
+
+
+.hero-btn--secondary:hover {
+
+    transform:
+        translateY(-2px);
+
+    border-color:
+        rgba(16, 17, 20, .18);
+
+    background:
+        #ffffff;
+
+    box-shadow:
+        0 12px 30px
+        rgba(16, 17, 20, .07);
+
+}
+
+
+.hero-btn--secondary i {
+
+    font-size: .72rem;
+
+}
+
+
+/* NOTE */
+
+.hero-note {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: .55rem;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .73rem;
+
+}
+
+
+.hero-note-icon {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 22px;
+
+    height: 22px;
+
+    border-radius: 7px;
+
+    background:
+        rgba(37, 99, 235, .08);
+
+    color:
+        var(--revlo-blue);
+
+    font-size: .65rem;
+
+}
+
+
+/* ==========================================================
+   06. REALITY CHECK SECTION
+========================================================== */
+
+.hero-reality {
+
+    position: relative;
+
+    width: 100%;
+
+    padding:
+        3rem;
+
+    border:
+        1px solid
+        rgba(16, 17, 20, .08);
+
+    border-radius: 28px;
+
+    background:
+        rgba(255, 255, 255, .78);
+
+    box-shadow:
+        0 40px 100px
+        rgba(16, 17, 20, .08),
+        0 8px 30px
+        rgba(16, 17, 20, .04);
+
+    backdrop-filter:
+        blur(18px);
+
+    -webkit-backdrop-filter:
+        blur(18px);
+
+}
+
+
+/* ==========================================================
+   REALITY HEADER
+========================================================== */
+
+.reality-header {
+
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: space-between;
+
+    gap: 2rem;
+
+    margin-bottom: 2.8rem;
+
+}
+
+
+.reality-header-copy {
+
+    max-width: 680px;
+
+}
+
+
+.reality-kicker {
+
+    display: block;
+
+    margin-bottom: .65rem;
+
+    color:
+        var(--revlo-blue);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .67rem;
+
+    font-weight: 700;
+
+    letter-spacing: .12em;
+
+}
+
+
+.reality-title {
+
+    margin: 0;
+
+    font-family:
+        var(--revlo-display);
+
+    font-size:
+        clamp(
+            2rem,
+            3.7vw,
+            3.3rem
+        );
+
+    line-height: 1.02;
+
+    letter-spacing:
+        -.045em;
+
+    font-weight: 800;
+
+    color:
+        var(--revlo-ink);
+
+}
+
+
+.reality-title span {
+
+    display: block;
+
+    color:
+        var(--revlo-blue);
+
+}
+
+
+.reality-description {
+
+    max-width: 600px;
+
+    margin:
+        1rem
+        0
+        0;
+
+    color:
+        var(--revlo-ink-soft);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .91rem;
+
+    line-height: 1.65;
+
+}
+
+
+.reality-powered {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: .45rem;
+
+    flex-shrink: 0;
+
+    padding:
+        .55rem
+        .8rem;
+
+    border:
+        1px solid
+        var(--revlo-border);
+
+    border-radius: 999px;
+
+    background:
+        rgba(255, 255, 255, .75);
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .67rem;
+
+}
+
+
+.reality-powered strong {
+
+    color:
+        var(--revlo-ink);
+
+}
+
+
+.reality-powered-dot {
+
+    width: 6px;
+
+    height: 6px;
+
+    border-radius: 50%;
+
+    background:
+        var(--revlo-success);
+
+}
+
+
+/* ==========================================================
+   07. CALCULATOR EXPERIENCE
+========================================================== */
+
+.reality-experience {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, .9fr)
+        minmax(0, 1.1fr);
+
+    gap: 1.25rem;
+
+    align-items: stretch;
+
+}
+
+
+/* ==========================================================
+   INPUT PANEL
+========================================================== */
+
+.reality-input-panel {
+
+    position: relative;
+
+    padding:
+        1.7rem;
+
+    border:
+        1px solid
+        var(--revlo-border);
+
+    border-radius: 20px;
+
+    background:
+        #ffffff;
+
+}
+
+
+.reality-step {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: .75rem;
+
+    margin-bottom: 1rem;
+
+}
+
+
+.reality-step--next {
+
+    margin-top: 1.55rem;
+
+}
+
+
+.reality-step-number {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 27px;
+
+    height: 27px;
+
+    flex: 0 0 auto;
+
+    border-radius: 8px;
+
+    background:
+        var(--revlo-ink);
+
+    color:
+        #ffffff;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .57rem;
+
+    font-weight: 700;
+
+}
+
+
+.reality-step-label {
+
+    display: block;
+
+    margin-bottom: .15rem;
+
+    color:
+        var(--revlo-blue);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .58rem;
+
+    font-weight: 700;
+
+    letter-spacing: .08em;
+
+    text-transform: uppercase;
+
+}
+
+
+.reality-step h3 {
+
+    margin: 0;
+
+    color:
+        var(--revlo-ink);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .86rem;
+
+    font-weight: 700;
+
+}
+
+
+/* ==========================================================
+   FIELD
+========================================================== */
+
+.reality-field {
+
+    position: relative;
+
+    margin-bottom: 1rem;
+
+}
+
+
+.reality-label {
+
+    display: block;
+
+    margin-bottom: .45rem;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .68rem;
+
+    font-weight: 650;
+
+}
+
+
+.field-label-row {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: .6rem;
+
+}
+
+
+.field-auto-label {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: .3rem;
+
+    color:
+        var(--revlo-success);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .57rem;
+
+    font-weight: 700;
+
+}
+
+
+.reality-input,
+.reality-select {
+
+    width: 100%;
+
+    min-height: 48px;
+
+    border:
+        1px solid
+        rgba(16, 17, 20, .12);
+
+    border-radius: 10px;
+
+    outline: none;
+
+    background:
+        #ffffff;
+
+    color:
+        var(--revlo-ink);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .82rem;
+
+    font-weight: 550;
+
+    transition:
+        border-color .2s var(--revlo-ease),
+        box-shadow .2s var(--revlo-ease),
+        background .2s var(--revlo-ease);
+
+}
+
+
+.reality-input {
+
+    padding:
+        .75rem
+        .9rem;
+
+}
+
+
+.reality-input::placeholder {
+
+    color:
+        rgba(16, 17, 20, .31);
+
+}
+
+
+.reality-input:hover,
+.reality-select:hover {
+
+    border-color:
+        rgba(16, 17, 20, .18);
+
+}
+
+
+.reality-input:focus,
+.reality-select:focus {
+
+    border-color:
+        rgba(37, 99, 235, .65);
+
+    box-shadow:
+        0 0 0 4px
+        rgba(37, 99, 235, .09);
+
+}
+
+
+/* VEHICLE SEARCH */
+
+.vehicle-search {
+
+    position: relative;
+
+}
+
+
+.vehicle-search .reality-input {
+
+    padding-left:
+        2.65rem;
+
+    padding-right:
+        2.6rem;
+
+}
+
+
+.vehicle-search-icon {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: .95rem;
+
+    transform:
+        translateY(-50%);
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-size: .76rem;
+
+    pointer-events: none;
+
+}
+
+
+.vehicle-search-clear {
+
+    position: absolute;
+
+    top: 50%;
+
+    right: .8rem;
+
+    transform:
+        translateY(-50%);
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 25px;
+
+    height: 25px;
+
+    border-radius: 7px;
+
+    background:
+        rgba(16, 17, 20, .055);
+
+    color:
+        var(--revlo-ink-muted);
+
+    cursor: pointer;
+
+    font-size: .66rem;
+
+}
+
+
+/* ==========================================================
+   VEHICLE SUGGESTIONS
+========================================================== */
+
+.vehicle-suggestions {
+
+    position: absolute;
+
+    top: calc(100% + .4rem);
+
+    left: 0;
+
+    right: 0;
+
+    z-index: 20;
+
+    max-height: 230px;
+
+    overflow-y: auto;
+
+    padding: .4rem;
+
+    border:
+        1px solid
+        var(--revlo-border);
+
+    border-radius: 12px;
+
+    background:
+        rgba(255, 255, 255, .98);
+
+    box-shadow:
+        0 20px 45px
+        rgba(16, 17, 20, .12);
+
+}
+
+
+.vehicle-suggestion {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    width: 100%;
+
+    padding:
+        .7rem
+        .75rem;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    background: transparent;
+
+    color:
+        var(--revlo-ink);
+
+    text-align: left;
+
+    cursor: pointer;
+
+    font-family:
+        var(--revlo-body);
+
+    transition:
+        background .18s var(--revlo-ease);
+
+}
+
+
+.vehicle-suggestion:hover,
+.vehicle-suggestion:focus {
+
+    background:
+        rgba(37, 99, 235, .06);
+
+    outline: none;
+
+}
+
+
+.vehicle-suggestion span {
+
+    font-size: .75rem;
+
+    font-weight: 700;
+
+}
+
+
+.vehicle-suggestion small {
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-size: .61rem;
+
+}
+
+
+/* ==========================================================
+   SELECTED VEHICLE
+========================================================== */
+
+.selected-vehicle {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: .7rem;
+
+    margin:
+        .25rem
+        0
+        1.25rem;
+
+    padding:
+        .7rem;
+
+    border:
+        1px solid
+        rgba(37, 99, 235, .14);
+
+    border-radius: 11px;
+
+    background:
+        rgba(37, 99, 235, .045);
+
+}
+
+
+.selected-vehicle-icon {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 35px;
+
+    height: 35px;
+
+    flex: 0 0 auto;
+
+    border-radius: 9px;
+
+    background:
+        rgba(37, 99, 235, .10);
+
+    color:
+        var(--revlo-blue);
+
+    font-size: .82rem;
+
+}
+
+
+.selected-vehicle-info {
+
+    min-width: 0;
+
+    flex: 1;
+
+}
+
+
+.selected-vehicle-info span {
+
+    display: block;
+
+    margin-bottom: .1rem;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .53rem;
+
+    text-transform: uppercase;
+
+    letter-spacing: .05em;
+
+}
+
+
+.selected-vehicle-info strong {
+
+    display: block;
+
+    overflow: hidden;
+
+    color:
+        var(--revlo-ink);
+
+    font-size: .73rem;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+}
+
+
+.selected-vehicle-change {
+
+    border: 0;
+
+    background: transparent;
+
+    color:
+        var(--revlo-blue);
+
+    cursor: pointer;
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .62rem;
+
+    font-weight: 700;
+
+}
+
+
+/* ==========================================================
+   TWO COLUMN FIELD GROUP
+========================================================== */
+
+.reality-field-group {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, .75fr);
+
+    gap: .7rem;
+
+}
+
+
+/* ==========================================================
+   NUMBER INPUT
+========================================================== */
+
+.number-input-wrap {
+
+    position: relative;
+
+}
+
+
+.number-input-wrap .reality-input {
+
+    padding-right:
+        4.3rem;
+
+}
+
+
+.input-unit {
+
+    position: absolute;
+
+    top: 50%;
+
+    right: .85rem;
+
+    transform:
+        translateY(-50%);
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .58rem;
+
+    pointer-events: none;
+
+}
+
+
+.input-prefix {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: .85rem;
+
+    transform:
+        translateY(-50%);
+
+    color:
+        var(--revlo-ink);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .75rem;
+
+    font-weight: 700;
+
+    pointer-events: none;
+
+}
+
+
+.reality-input--currency {
+
+    padding-left:
+        2rem;
+
+}
+
+
+.field-helper {
+
+    margin:
+        .35rem
+        0
+        0;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-size: .58rem;
+
+    line-height: 1.5;
+
+}
+
+
+/* ==========================================================
+   CALCULATE BUTTON
+========================================================== */
+
+.reality-calculate {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    width: 100%;
+
+    min-height: 51px;
+
+    margin-top: 1.3rem;
+
+    padding:
+        .75rem
+        .95rem
+        .75rem
+        1.05rem;
+
+    border: 0;
+
+    border-radius: 11px;
+
+    background:
+        var(--revlo-ink);
+
+    color:
+        #ffffff;
+
+    cursor: pointer;
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .77rem;
+
+    font-weight: 700;
+
+    transition:
+        transform .22s var(--revlo-ease),
+        box-shadow .22s var(--revlo-ease),
+        background .22s var(--revlo-ease);
+
+}
+
+
+.reality-calculate i {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 31px;
+
+    height: 31px;
+
+    border-radius: 8px;
+
+    background:
+        rgba(255, 255, 255, .10);
+
+    font-size: .68rem;
+
+}
+
+
+.reality-calculate:hover {
+
+    transform:
+        translateY(-2px);
+
+    background:
+        #181c23;
+
+    box-shadow:
+        0 14px 30px
+        rgba(16, 17, 20, .18);
+
+}
+
+
+.reality-calculate:active {
+
+    transform:
+        translateY(0);
+
+}
+
+
+/* DISCLAIMER */
+
+.reality-disclaimer {
+
+    margin:
+        .75rem
+        0
+        0;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .56rem;
+
+    line-height: 1.5;
+
+}
+
+
+/* ==========================================================
+   08. RESULT PANEL
+========================================================== */
+
+.reality-result-panel {
+
+    position: relative;
+
+    min-height: 100%;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    background:
+        radial-gradient(
+            500px 300px at 100% 0%,
+            rgba(37, 99, 235, .20),
+            transparent 70%
+        ),
+        radial-gradient(
+            400px 280px at 0% 100%,
+            rgba(99, 102, 241, .10),
+            transparent 70%
+        ),
+        linear-gradient(
+            145deg,
+            #0c1016 0%,
+            #111722 60%,
+            #0b1017 100%
+        );
+
+    color:
+        #ffffff;
+
+    box-shadow:
+        0 25px 60px
+        rgba(8, 12, 18, .20);
+
+}
+
+
+/* subtle inner grid */
+
+.reality-result-panel::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,.025) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.025) 1px,
+            transparent 1px
+        );
+
+    background-size: 44px 44px;
+
+    mask-image:
+        linear-gradient(
+            to bottom right,
+            #000,
+            transparent 78%
+        );
+
+    -webkit-mask-image:
+        linear-gradient(
+            to bottom right,
+            #000,
+            transparent 78%
+        );
+
+    pointer-events: none;
+
+}
+
+
+/* ==========================================================
+   EMPTY RESULT STATE
+========================================================== */
+
+.result-empty {
+
+    position: relative;
+
+    z-index: 2;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 580px;
+
+    padding:
+        2rem;
+
+    text-align: center;
+
+}
+
+
+.result-empty-orbit {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 105px;
+
+    height: 105px;
+
+    margin-bottom: 1.7rem;
+
+}
+
+
+.result-orbit-ring {
+
+    position: absolute;
+
+    inset: 0;
+
+    border:
+        1px solid
+        rgba(96, 165, 250, .25);
+
+    border-radius: 50%;
+
+    animation:
+        orbitRotate
+        12s
+        linear
+        infinite;
+
+}
+
+
+.result-orbit-ring::after {
+
+    content: "";
+
+    position: absolute;
+
+    top: 9px;
+
+    right: 8px;
+
+    width: 7px;
+
+    height: 7px;
+
+    border-radius: 50%;
+
+    background:
+        var(--revlo-blue-light);
+
+    box-shadow:
+        0 0 18px
+        rgba(96, 165, 250, .75);
+
+}
+
+
+@keyframes orbitRotate {
+
+    to {
+        transform:
+            rotate(360deg);
+    }
+
+}
+
+
+.result-orbit-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 58px;
+
+    height: 58px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.10);
+
+    border-radius: 18px;
+
+    background:
+        rgba(255,255,255,.055);
+
+    color:
+        var(--revlo-blue-light);
+
+    box-shadow:
+        inset 0 1px 0
+        rgba(255,255,255,.08);
+
+}
+
+
+.result-empty-kicker {
+
+    margin-bottom: .55rem;
+
+    color:
+        rgba(255,255,255,.45);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .59rem;
+
+    font-weight: 700;
+
+    letter-spacing: .12em;
+
+}
+
+
+.result-empty h3 {
+
+    margin:
+        0
+        0
+        .6rem;
+
+    font-family:
+        var(--revlo-display);
+
+    font-size:
+        clamp(
+            1.6rem,
+            3vw,
+            2.25rem
+        );
+
+    line-height: 1;
+
+    letter-spacing:
+        -.04em;
+
+}
+
+
+.result-empty p {
+
+    max-width: 350px;
+
+    margin:
+        0
+        0
+        1.6rem;
+
+    color:
+        rgba(255,255,255,.48);
+
+    font-size: .76rem;
+
+    line-height: 1.65;
+
+}
+
+
+.result-empty-hint {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: .5rem;
+
+    color:
+        rgba(255,255,255,.62);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .59rem;
+
+}
+
+
+/* ==========================================================
+   CALCULATED RESULT
+========================================================== */
+
+.result-calculated {
+
+    position: relative;
+
+    z-index: 2;
+
+    padding:
+        1.6rem;
+
+}
+
+
+.result-status-row {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    margin-bottom: 1.4rem;
+
+}
+
+
+.result-status {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: .42rem;
+
+    color:
+        rgba(255,255,255,.62);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .58rem;
+
+    text-transform: uppercase;
+
+    letter-spacing: .05em;
+
+}
+
+
+.result-status-dot {
+
+    width: 6px;
+
+    height: 6px;
+
+    border-radius: 50%;
+
+    background:
+        var(--revlo-success);
+
+    box-shadow:
+        0 0 10px
+        rgba(22, 163, 106, .65);
+
+}
+
+
+.result-status-label {
+
+    color:
+        rgba(255,255,255,.35);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .53rem;
+
+}
+
+
+/* ==========================================================
+   EFFICIENCY COMPARISON
+========================================================== */
+
+.efficiency-comparison {
+
+    margin-bottom: 1.25rem;
+
+    padding:
+        1rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.075);
+
+    border-radius: 14px;
+
+    background:
+        rgba(255,255,255,.035);
+
+}
+
+
+.efficiency-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: .8rem;
+
+}
+
+
+.efficiency-heading span {
+
+    color:
+        rgba(255,255,255,.42);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .55rem;
+
+    letter-spacing: .08em;
+
+}
+
+
+.efficiency-heading strong {
+
+    color:
+        #60a5fa;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .76rem;
+
+}
+
+
+.efficiency-values {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        auto
+        1fr;
+
+    align-items: center;
+
+    gap: .75rem;
+
+}
+
+
+.efficiency-value span {
+
+    display: block;
+
+    margin-bottom: .25rem;
+
+    color:
+        rgba(255,255,255,.36);
+
+    font-size: .56rem;
+
+}
+
+
+.efficiency-value strong {
+
+    color:
+        #ffffff;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size:
+        clamp(
+            1.2rem,
+            2vw,
+            1.6rem
+        );
+
+}
+
+
+.efficiency-value small {
+
+    color:
+        rgba(255,255,255,.38);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .55rem;
+
+}
+
+
+.efficiency-value--actual strong {
+
+    color:
+        #60a5fa;
+
+}
+
+
+.efficiency-arrow {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 31px;
+
+    height: 31px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    border-radius: 8px;
+
+    color:
+        rgba(255,255,255,.42);
+
+    font-size: .62rem;
+
+}
+
+
+.efficiency-bar {
+
+    position: relative;
+
+    width: 100%;
+
+    height: 5px;
+
+    margin-top: .9rem;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+
+    background:
+        rgba(255,255,255,.08);
+
+}
+
+
+.efficiency-bar-fill {
+
+    width: 0;
+
+    height: 100%;
+
+    border-radius: inherit;
+
+    background:
+        linear-gradient(
+            90deg,
+            #ef4444,
+            #f59e0b,
+            #60a5fa
+        );
+
+    transition:
+        width
+        1.1s
+        var(--revlo-ease-out);
+
+}
+
+
+/* ==========================================================
+   MONEY RESULT
+========================================================== */
+
+.money-result {
+
+    padding:
+        1.3rem
+        1.25rem
+        1.15rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.065),
+            rgba(255,255,255,.025)
+        );
+
+}
+
+
+.money-result-label {
+
+    display: block;
+
+    margin-bottom: .5rem;
+
+    color:
+        rgba(255,255,255,.45);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .56rem;
+
+    letter-spacing: .08em;
+
+    text-transform: uppercase;
+
+}
+
+
+.money-result-value {
+
+    display: flex;
+
+    align-items: baseline;
+
+    gap: .2rem;
+
+}
+
+
+.money-currency {
+
+    color:
+        #60a5fa;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size:
+        clamp(
+            1.3rem,
+            2.5vw,
+            1.8rem
+        );
+
+    font-weight: 600;
+
+}
+
+
+.money-result-value strong {
+
+    color:
+        #ffffff;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size:
+        clamp(
+            2.5rem,
+            5vw,
+            4rem
+        );
+
+    line-height: .95;
+
+    letter-spacing:
+        -.06em;
+
+    font-weight: 700;
+
+    font-variant-numeric:
+        tabular-nums;
+
+}
+
+
+.money-result-sub {
+
+    margin:
+        .7rem
+        0
+        0;
+
+    color:
+        rgba(255,255,255,.38);
+
+    font-size: .61rem;
+
+    line-height: 1.5;
+
+}
+
+
+/* ==========================================================
+   YEARLY RESULT
+========================================================== */
+
+.yearly-result {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    margin-top: .8rem;
+
+    padding:
+        .8rem
+        .9rem;
+
+    border-radius: 11px;
+
+    background:
+        rgba(37, 99, 235, .10);
+
+    border:
+        1px solid
+        rgba(96, 165, 250, .10);
+
+}
+
+
+.yearly-result span {
+
+    display: block;
+
+    margin-bottom: .2rem;
+
+    color:
+        rgba(255,255,255,.39);
+
+    font-size: .55rem;
+
+}
+
+
+.yearly-result strong {
+
+    color:
+        #ffffff;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .95rem;
+
+}
+
+
+.yearly-result-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 31px;
+
+    height: 31px;
+
+    border-radius: 8px;
+
+    background:
+        rgba(96, 165, 250, .10);
+
+    color:
+        #60a5fa;
+
+    font-size: .68rem;
+
+}
+
+
+/* ==========================================================
+   RESULT METRICS
+========================================================== */
+
+.result-metrics {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: .55rem;
+
+    margin-top: .8rem;
+
+}
+
+
+.result-metric {
+
+    padding:
+        .72rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.065);
+
+    border-radius: 10px;
+
+    background:
+        rgba(255,255,255,.025);
+
+}
+
+
+.result-metric span {
+
+    display: block;
+
+    margin-bottom: .25rem;
+
+    color:
+        rgba(255,255,255,.34);
+
+    font-size: .52rem;
+
+}
+
+
+.result-metric strong {
+
+    color:
+        rgba(255,255,255,.87);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .73rem;
+
+}
+
+
+/* ==========================================================
+   RESULT INSIGHT
+========================================================== */
+
+.result-insight {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: .7rem;
+
+    margin-top: .8rem;
+
+    padding:
+        .85rem;
+
+    border:
+        1px solid
+        rgba(96, 165, 250, .13);
+
+    border-radius: 11px;
+
+    background:
+        rgba(37, 99, 235, .065);
+
+}
+
+
+.result-insight-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 29px;
+
+    height: 29px;
+
+    flex: 0 0 auto;
+
+    border-radius: 8px;
+
+    background:
+        rgba(96, 165, 250, .10);
+
+    color:
+        #60a5fa;
+
+    font-size: .65rem;
+
+}
+
+
+.result-insight span {
+
+    display: block;
+
+    margin-bottom: .2rem;
+
+    color:
+        #93c5fd;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .53rem;
+
+    letter-spacing: .04em;
+
+    text-transform: uppercase;
+
+}
+
+
+.result-insight p {
+
+    margin: 0;
+
+    color:
+        rgba(255,255,255,.57);
+
+    font-size: .61rem;
+
+    line-height: 1.5;
+
+}
+
+
+/* ==========================================================
+   OPTIMIZATION
+========================================================== */
+
+.result-optimization {
+
+    margin-top: .8rem;
+
+    padding:
+        .85rem;
+
+    border:
+        1px solid
+        rgba(22, 163, 106, .14);
+
+    border-radius: 11px;
+
+    background:
+        rgba(22, 163, 106, .065);
+
+}
+
+
+.optimization-label {
+
+    margin-bottom: .5rem;
+
+    color:
+        rgba(255,255,255,.36);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .51rem;
+
+    letter-spacing: .08em;
+
+}
+
+
+.optimization-content {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 1rem;
+
+}
+
+
+.optimization-content span {
+
+    display: block;
+
+    margin-bottom: .2rem;
+
+    color:
+        rgba(255,255,255,.40);
+
+    font-size: .54rem;
+
+}
+
+
+.optimization-content strong {
+
+    color:
+        #5ee0a6;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .92rem;
+
+}
+
+
+.optimization-arrow {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 31px;
+
+    height: 31px;
+
+    border-radius: 8px;
+
+    background:
+        rgba(22, 163, 106, .11);
+
+    color:
+        #5ee0a6;
+
+    font-size: .65rem;
+
+}
+
+
+/* ==========================================================
+   RESULT CTA
+========================================================== */
+
+.result-cta {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    width: 100%;
+
+    margin-top: .8rem;
+
+    padding:
+        .82rem
+        .95rem;
+
+    border:
+        1px solid
+        rgba(96, 165, 250, .22);
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    color:
+        #ffffff;
+
+    text-decoration: none;
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .67rem;
+
+    font-weight: 700;
+
+    box-shadow:
+        0 12px 25px
+        rgba(37, 99, 235, .18);
+
+    transition:
+        transform .22s var(--revlo-ease),
+        box-shadow .22s var(--revlo-ease);
+
+}
+
+
+.result-cta:hover {
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 17px 32px
+        rgba(37, 99, 235, .28);
+
+}
+
+
+.result-cta i {
+
+    font-size: .65rem;
+
+}
+
+
+/* ==========================================================
+   09. INTELLIGENCE FLOW
+========================================================== */
+
+.hero-intelligence-flow {
+
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 1rem;
+
+    margin:
+        3.2rem
+        auto
+        5rem;
+
+    max-width: 980px;
+
+}
+
+
+.intelligence-flow-line {
+
+    position: absolute;
+
+    top: 21px;
+
+    left: 9%;
+
+    right: 9%;
+
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(37, 99, 235, .20),
+            rgba(37, 99, 235, .20),
+            transparent
+        );
+
+    z-index: 0;
+
+}
+
+
+.intelligence-flow-item {
+
+    position: relative;
+
+    z-index: 1;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: .65rem;
+
+    text-align: left;
+
+}
+
+
+.flow-number {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 42px;
+
+    height: 42px;
+
+    flex: 0 0 auto;
+
+    border:
+        1px solid
+        rgba(37, 99, 235, .15);
+
+    border-radius: 12px;
+
+    background:
+        #ffffff;
+
+    color:
+        var(--revlo-blue);
+
+    box-shadow:
+        0 7px 18px
+        rgba(16, 17, 20, .06);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .57rem;
+
+    font-weight: 700;
+
+}
+
+
+.intelligence-flow-item strong {
+
+    display: block;
+
+    color:
+        var(--revlo-ink);
+
+    font-family:
+        var(--revlo-body);
+
+    font-size: .72rem;
+
+}
+
+
+.intelligence-flow-item small {
+
+    display: block;
+
+    margin-top: .15rem;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-size: .56rem;
+
+}
+
+
+/* ==========================================================
+   10. PRODUCT SECTION
+========================================================== */
+
+.hero-product {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, .82fr)
+        minmax(0, 1.18fr);
+
+    gap: 4rem;
+
+    align-items: center;
+
+    padding:
+        1rem
+        0
+        4rem;
+
+}
+
+
+/* ==========================================================
+   PRODUCT COPY
+========================================================== */
+
+.hero-product-copy {
+
+    max-width: 500px;
+
+}
+
+
+.hero-product-kicker {
+
+    display: inline-block;
+
+    margin-bottom: .8rem;
+
+    color:
+        var(--revlo-blue);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .62rem;
+
+    font-weight: 700;
+
+    letter-spacing: .11em;
+
+    text-transform: uppercase;
+
+}
+
+
+.hero-product-copy h2 {
+
+    margin:
+        0
+        1rem;
+
+    font-family:
+        var(--revlo-display);
+
+    font-size:
+        clamp(
+            2rem,
+            4vw,
+            3.5rem
+        );
+
+    line-height: .98;
+
+    letter-spacing:
+        -.05em;
+
+    font-weight: 800;
+
+}
+
+
+.hero-product-copy h2 span {
+
+    color:
+        var(--revlo-blue);
+
+}
+
+
+.hero-product-copy > p {
+
+    margin:
+        0
+        1.7rem;
+
+    color:
+        var(--revlo-ink-soft);
+
+    font-size: .88rem;
+
+    line-height: 1.7;
+
+}
+
+
+/* ==========================================================
+   PRODUCT POINTS
+========================================================== */
+
+.hero-product-points {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: .75rem;
+
+}
+
+
+.hero-product-point {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: .75rem;
+
+}
+
+
+.hero-product-point > span {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 35px;
+
+    height: 35px;
+
+    flex: 0 0 auto;
+
+    border:
+        1px solid
+        rgba(37, 99, 235, .11);
+
+    border-radius: 9px;
+
+    background:
+        rgba(37, 99, 235, .055);
+
+    color:
+        var(--revlo-blue);
+
+    font-size: .7rem;
+
+}
+
+
+.hero-product-point strong {
+
+    display: block;
+
+    color:
+        var(--revlo-ink);
+
+    font-size: .69rem;
+
+}
+
+
+.hero-product-point small {
+
+    display: block;
+
+    margin-top: .12rem;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-size: .57rem;
+
+}
+
+
+.hero-product-link {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: .5rem;
+
+    margin-top: 1.7rem;
+
+    color:
+        var(--revlo-ink);
+
+    text-decoration: none;
+
+    font-size: .68rem;
+
+    font-weight: 700;
+
+    transition:
+        color .2s var(--revlo-ease);
+
+}
+
+
+.hero-product-link:hover {
+
+    color:
+        var(--revlo-blue);
+
+}
+
+
+.hero-product-link i {
+
+    font-size: .58rem;
+
+}
+
+
+/* ==========================================================
+   11. PRODUCT VISUAL
+========================================================== */
+
+.hero-product-visual {
+
+    position: relative;
+
+    min-width: 0;
+
+    padding:
+        2rem;
+
+}
+
+
+.product-glow {
+
+    position: absolute;
+
+    inset: 5%;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(37, 99, 235, .13),
+            transparent 67%
+        );
+
+    filter:
+        blur(30px);
+
+    pointer-events: none;
+
+}
+
+
+.product-dashboard {
+
+    position: relative;
+
+    z-index: 2;
+
+    overflow: hidden;
+
+    padding:
+        1.4rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.09);
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #10151d,
+            #0a0e14
+        );
+
+    box-shadow:
+        0 40px 80px
+        rgba(8, 12, 18, .25),
+        0 0 0 8px
+        rgba(16, 17, 20, .025);
+
+}
+
+
+/* ==========================================================
+   PRODUCT DASHBOARD HEADER
+========================================================== */
+
+.product-dashboard-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    margin-bottom: 1.1rem;
+
+}
+
+
+.product-vehicle {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: .65rem;
+
+}
+
+
+.product-vehicle-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 34px;
+
+    height: 34px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    border-radius: 9px;
+
+    background:
+        rgba(255,255,255,.045);
+
+    color:
+        #60a5fa;
+
+    font-size: .72rem;
+
+}
+
+
+.product-vehicle strong {
+
+    display: block;
+
+    color:
+        rgba(255,255,255,.92);
+
+    font-size: .68rem;
+
+}
+
+
+.product-vehicle span {
+
+    display: block;
+
+    margin-top: .12rem;
+
+    color:
+        rgba(255,255,255,.33);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .5rem;
+
+}
+
+
+.product-health {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: .35rem;
+
+    padding:
+        .38rem
+        .58rem;
+
+    border-radius: 999px;
+
+    background:
+        rgba(22, 163, 106, .09);
+
+    color:
+        #5ee0a6;
+
+    font-size: .53rem;
+
+    font-weight: 700;
+
+}
+
+
+.product-health-dot {
+
+    width: 5px;
+
+    height: 5px;
+
+    border-radius: 50%;
+
+    background:
+        #5ee0a6;
+
+}
+
+
+/* ==========================================================
+   PRODUCT MAIN VALUE
+========================================================== */
+
+.product-main-value {
+
+    padding:
+        1.1rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.07);
+
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(37,99,235,.10),
+            rgba(255,255,255,.025)
+        );
+
+}
+
+
+.product-main-value span {
+
+    display: block;
+
+    margin-bottom: .4rem;
+
+    color:
+        rgba(255,255,255,.35);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .5rem;
+
+    letter-spacing: .07em;
+
+}
+
+
+.product-main-value strong {
+
+    display: block;
+
+    color:
+        #ffffff;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size:
+        clamp(
+            1.8rem,
+            4vw,
+            2.7rem
+        );
+
+    letter-spacing:
+        -.05em;
+
+}
+
+
+.product-main-value small {
+
+    display: block;
+
+    margin-top: .4rem;
+
+    color:
+        rgba(255,255,255,.34);
+
+    font-size: .53rem;
+
+}
+
+
+/* ==========================================================
+   PRODUCT METRIC GRID
+========================================================== */
+
+.product-dashboard-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: .5rem;
+
+    margin-top: .65rem;
+
+}
+
+
+.product-metric {
+
+    padding:
+        .7rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.055);
+
+    border-radius: 9px;
+
+    background:
+        rgba(255,255,255,.025);
+
+}
+
+
+.product-metric span {
+
+    display: block;
+
+    margin-bottom: .25rem;
+
+    color:
+        rgba(255,255,255,.31);
+
+    font-size: .48rem;
+
+}
+
+
+.product-metric strong {
+
+    color:
+        rgba(255,255,255,.85);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .68rem;
+
+}
+
+
+.product-metric small {
+
+    color:
+        rgba(255,255,255,.31);
+
+    font-size: .48rem;
+
+}
+
+
+/* ==========================================================
+   PRODUCT CHART
+========================================================== */
+
+.product-chart {
+
+    margin-top: .65rem;
+
+    padding:
+        .9rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.055);
+
+    border-radius: 11px;
+
+    background:
+        rgba(255,255,255,.02);
+
+}
+
+
+.product-chart-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 1rem;
+
+}
+
+
+.product-chart-header span {
+
+    display: block;
+
+    margin-bottom: .15rem;
+
+    color:
+        rgba(255,255,255,.29);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .45rem;
+
+    letter-spacing: .06em;
+
+}
+
+
+.product-chart-header strong {
+
+    color:
+        rgba(255,255,255,.78);
+
+    font-size: .58rem;
+
+}
+
+
+.product-chart-period {
+
+    color:
+        rgba(255,255,255,.25) !important;
+
+    font-family:
+        var(--revlo-body) !important;
+
+    font-size: .48rem !important;
+
+}
+
+
+/* chart area */
+
+.product-chart-area {
+
+    position: relative;
+
+    height: 110px;
+
+    margin-top: .7rem;
+
+    overflow: hidden;
+
+}
+
+
+.product-chart-grid {
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(255,255,255,.045) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,.025) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        100% 25%,
+        14.28% 100%;
+
+}
+
+
+/*
+    Stylised chart line.
+    JS can later update this if desired.
+*/
+
+.product-chart-line {
+
+    position: absolute;
+
+    left: 0;
+
+    right: 0;
+
+    bottom: 18px;
+
+    height: 58px;
+
+    clip-path:
+        polygon(
+            0 78%,
+            15% 58%,
+            30% 66%,
+            45% 35%,
+            60% 48%,
+            75% 20%,
+            88% 32%,
+            100% 5%,
+            100% 12%,
+            88% 39%,
+            75% 27%,
+            60% 55%,
+            45% 42%,
+            30% 73%,
+            15% 65%,
+            0 85%
+        );
+
+    background:
+        linear-gradient(
+            90deg,
+            #2563eb,
+            #60a5fa
+        );
+
+    opacity: .8;
+
+}
+
+
+.product-chart-points {
+
+    position: absolute;
+
+    inset:
+        0
+        0
+        18px;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: space-between;
+
+    padding:
+        0
+        .3rem;
+
+}
+
+
+.product-chart-points span {
+
+    width: 6px;
+
+    height: 6px;
+
+    margin-bottom:
+        calc(
+            var(--point-offset, 20px)
+        );
+
+    border-radius: 50%;
+
+    background:
+        #93c5fd;
+
+    box-shadow:
+        0 0 10px
+        rgba(96,165,250,.55);
+
+}
+
+
+/* manually stagger points */
+
+.product-chart-points span:nth-child(1) {
+    transform: translateY(-17px);
+}
+
+.product-chart-points span:nth-child(2) {
+    transform: translateY(-27px);
+}
+
+.product-chart-points span:nth-child(3) {
+    transform: translateY(-22px);
+}
+
+.product-chart-points span:nth-child(4) {
+    transform: translateY(-38px);
+}
+
+.product-chart-points span:nth-child(5) {
+    transform: translateY(-30px);
+}
+
+.product-chart-points span:nth-child(6) {
+    transform: translateY(-45px);
+}
+
+.product-chart-points span:nth-child(7) {
+    transform: translateY(-53px);
+}
+
+
+.product-chart-labels {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-top: .35rem;
+
+    color:
+        rgba(255,255,255,.23);
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .43rem;
+
+}
+
+
+/* ==========================================================
+   PRODUCT INSIGHT CARD
+========================================================== */
+
+.product-insight-card {
+
+    position: absolute;
+
+    right: -10px;
+
+    bottom: 0;
+
+    z-index: 4;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: .65rem;
+
+    max-width: 240px;
+
+    padding:
+        .7rem
+        .8rem;
+
+    border:
+        1px solid
+        rgba(255,255,255,.11);
+
+    border-radius: 12px;
+
+    background:
+        rgba(14,18,25,.93);
+
+    box-shadow:
+        0 18px 40px
+        rgba(8,12,18,.25);
+
+    backdrop-filter:
+        blur(14px);
+
+    -webkit-backdrop-filter:
+        blur(14px);
+
+    animation:
+        productInsightFloat
+        5s
+        ease-in-out
+        infinite;
+
+}
+
+
+.product-insight-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 31px;
+
+    height: 31px;
+
+    flex: 0 0 auto;
+
+    border-radius: 8px;
+
+    background:
+        rgba(37,99,235,.12);
+
+    color:
+        #60a5fa;
+
+    font-size: .65rem;
+
+}
+
+
+.product-insight-card span {
+
+    display: block;
+
+    margin-bottom: .15rem;
+
+    color:
+        #60a5fa;
+
+    font-family:
+        var(--revlo-mono);
+
+    font-size: .45rem;
+
+    letter-spacing: .07em;
+
+}
+
+
+.product-insight-card strong {
+
+    display: block;
+
+    color:
+        rgba(255,255,255,.88);
+
+    font-size: .55rem;
+
+}
+
+
+.product-insight-card small {
+
+    display: block;
+
+    margin-top: .12rem;
+
+    color:
+        rgba(255,255,255,.31);
+
+    font-size: .47rem;
+
+}
+
+
+@keyframes productInsightFloat {
+
+    0%,
+    100% {
+        transform:
+            translateY(0);
+    }
+
+    50% {
+        transform:
+            translateY(-6px);
+    }
+
+}
+
+
+/* ==========================================================
+   12. HERO CLOSING
+========================================================== */
+
+.hero-closing {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 1.2rem;
+
+    padding:
+        2.5rem
+        0
+        1rem;
+
+}
+
+
+.hero-closing-line {
+
+    width: 90px;
+
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(16,17,20,.15)
+        );
+
+}
+
+
+.hero-closing-line:last-child {
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(16,17,20,.15),
+            transparent
+        );
+
+}
+
+
+.hero-closing p {
+
+    margin: 0;
+
+    color:
+        var(--revlo-ink-muted);
+
+    font-size: .68rem;
+
+    text-align: center;
+
+}
+
+
+.hero-closing strong {
+
+    color:
+        var(--revlo-ink);
+
+}
+
+
+/* ==========================================================
+   13. RESULT ANIMATION STATES
+========================================================== */
+
+.result-calculated[hidden],
+.result-empty[hidden] {
+
+    display: none !important;
+
+}
+
+
+.result-calculated.is-revealing {
+
+    animation:
+        resultReveal
+        .7s
+        var(--revlo-ease-out)
+        both;
+
+}
+
+
+@keyframes resultReveal {
+
+    from {
+        opacity: 0;
+        transform:
+            translateY(18px)
+            scale(.985);
+    }
+
+    to {
+        opacity: 1;
+        transform:
+            translateY(0)
+            scale(1);
+    }
+
+}
+
+
+/* money number pulse */
+
+.money-result-value.is-counting {
+
+    animation:
+        moneyPulse
+        .55s
+        var(--revlo-ease-out);
+
+}
+
+
+@keyframes moneyPulse {
+
+    0% {
+        transform:
+            scale(.96);
+    }
+
+    55% {
+        transform:
+            scale(1.025);
+    }
+
+    100% {
+        transform:
+            scale(1);
+    }
+
+}
+
+
+/* ==========================================================
+   14. TABLET
+========================================================== */
+
+@media (max-width: 1080px) {
+
+    .hero {
+
+        padding:
+            4.5rem
+            0
+            4rem;
+
+    }
+
+
+    .hero-title {
+
+        font-size:
+            clamp(
+                3rem,
+                7.5vw,
+                5rem
+            );
+
+    }
+
+
+    .hero-reality {
+
+        padding:
+            2rem;
+
+    }
+
+
+    .reality-experience {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .reality-input-panel {
+
+        max-width: 720px;
+
+        width: 100%;
+
+        margin: 0 auto;
+
+    }
+
+
+    .reality-result-panel {
+
+        min-height:
+            520px;
+
+    }
+
+
+    .hero-product {
+
+        grid-template-columns:
+            1fr;
+
+        gap: 2rem;
+
+        padding-top:
+            2rem;
+
+    }
+
+
+    .hero-product-copy {
+
+        max-width: 700px;
+
+        margin:
+            0
+            auto;
+
+        text-align: center;
+
+    }
+
+
+    .hero-product-points {
+
+        max-width: 430px;
+
+        margin:
+            0
+            auto;
+
+        text-align: left;
+
+    }
+
+
+    .hero-product-link {
+
+        justify-content:
+            center;
+
+    }
+
+
+    .hero-product-visual {
+
+        max-width:
+            760px;
+
+        width: 100%;
+
+        margin:
+            0
+            auto;
+
+    }
+
+}
+
+
+/* ==========================================================
+   15. MOBILE
+========================================================== */
+
+@media (max-width: 700px) {
+
+    .hero {
+
+        padding:
+            3.5rem
+            0
+            3rem;
+
+    }
+
+
+    .hero-container {
+
+        width:
+            min(
+                100% - 1.5rem,
+                560px
+            );
+
+    }
+
+
+    .hero-intro {
+
+        margin-bottom:
+            3rem;
+
+    }
+
+
+    .hero-eyebrow {
+
+        font-size: .59rem;
+
+    }
+
+
+    .hero-eyebrow-status {
+
+        display: none;
+
+    }
+
+
+    .hero-title {
+
+        font-size:
+            clamp(
+                2.7rem,
+                13vw,
+                4rem
+            );
+
+        line-height:
+            .96;
+
+        letter-spacing:
+            -.06em;
+
+    }
+
+
+    .hero-lede {
+
+        font-size: .9rem;
+
+        line-height: 1.65;
+
+    }
+
+
+    .hero-actions {
+
+        flex-direction:
+            column;
+
+        width: 100%;
+
+    }
+
+
+    .hero-btn {
+
+        width: 100%;
+
+    }
+
+
+    .hero-note {
+
+        font-size: .61rem;
+
+    }
+
+
+    .hero-reality {
+
+        padding:
+            1.1rem;
+
+        border-radius:
+            20px;
+
+    }
+
+
+    .reality-header {
+
+        flex-direction:
+            column;
+
+        align-items:
+            flex-start;
+
+        gap: 1rem;
+
+        margin-bottom:
+            1.6rem;
+
+    }
+
+
+    .reality-title {
+
+        font-size:
+            clamp(
+                1.8rem,
+                9vw,
+                2.5rem
+            );
+
+    }
+
+
+    .reality-description {
+
+        font-size: .76rem;
+
+    }
+
+
+    .reality-powered {
+
+        font-size: .57rem;
+
+    }
+
+
+    .reality-input-panel {
+
+        padding:
+            1rem;
+
+        border-radius:
+            15px;
+
+    }
+
+
+    .reality-field-group {
+
+        grid-template-columns:
+            1fr;
+
+        gap: 0;
+
+    }
+
+
+    .reality-step--next {
+
+        margin-top:
+            1.3rem;
+
+    }
+
+
+    .reality-result-panel {
+
+        min-height:
+            auto;
+
+        border-radius:
+            15px;
+
+    }
+
+
+    .result-empty {
+
+        min-height:
+            420px;
+
+        padding:
+            1.4rem;
+
+    }
+
+
+    .result-calculated {
+
+        padding:
+            1rem;
+
+    }
+
+
+    .result-status-row {
+
+        margin-bottom:
+            1rem;
+
+    }
+
+
+    .efficiency-values {
+
+        gap: .4rem;
+
+    }
+
+
+    .efficiency-value strong {
+
+        font-size:
+            1.05rem;
+
+    }
+
+
+    .money-result {
+
+        padding:
+            1.05rem;
+
+    }
+
+
+    .money-result-value strong {
+
+        font-size:
+            clamp(
+                2.3rem,
+                13vw,
+                3.4rem
+            );
+
+    }
+
+
+    .result-metrics {
+
+        grid-template-columns:
+            1fr
+            1fr;
+
+    }
+
+
+    .result-metric:last-child {
+
+        grid-column:
+            1 / -1;
+
+    }
+
+
+    .hero-intelligence-flow {
+
+        grid-template-columns:
+            1fr
+            1fr;
+
+        gap:
+            1.4rem
+            1rem;
+
+        margin:
+            2.5rem
+            auto
+            3.5rem;
+
+    }
+
+
+    .intelligence-flow-line {
+
+        display:
+            none;
+
+    }
+
+
+    .intelligence-flow-item {
+
+        justify-content:
+            flex-start;
+
+    }
+
+
+    .flow-number {
+
+        width:
+            36px;
+
+        height:
+            36px;
+
+    }
+
+
+    .hero-product {
+
+        padding-bottom:
+            2rem;
+
+    }
+
+
+    .hero-product-copy {
+
+        text-align:
+            left;
+
+    }
+
+
+    .hero-product-points {
+
+        margin:
+            0;
+
+    }
+
+
+    .hero-product-link {
+
+        justify-content:
+            flex-start;
+
+    }
+
+
+    .hero-product-visual {
+
+        padding:
+            1rem
+            0
+            2rem;
+
+    }
+
+
+    .product-dashboard {
+
+        padding:
+            .9rem;
+
+        border-radius:
+            15px;
+
+    }
+
+
+    .product-dashboard-grid {
+
+        grid-template-columns:
+            1fr
+            1fr;
+
+    }
+
+
+    .product-insight-card {
+
+        right:
+            -3px;
+
+        bottom:
+            -5px;
+
+        max-width:
+            205px;
+
+    }
+
+
+    .hero-closing {
+
+        gap:
+            .7rem;
+
+    }
+
+
+    .hero-closing-line {
+
+        width:
+            35px;
+
+    }
+
+
+    .hero-closing p {
+
+        font-size:
+            .57rem;
+
+    }
+
+}
+
+
+/* ==========================================================
+   16. VERY SMALL MOBILE
+========================================================== */
+
+@media (max-width: 420px) {
+
+    .hero {
+
+        padding-top:
+            3rem;
+
+    }
+
+
+    .hero-title {
+
+        font-size:
+            2.55rem;
+
+    }
+
+
+    .hero-reality {
+
+        padding:
+            .8rem;
+
+    }
+
+
+    .reality-input-panel {
+
+        padding:
+            .85rem;
+
+    }
+
+
+    .result-calculated {
+
+        padding:
+            .8rem;
+
+    }
+
+
+    .result-status-label {
+
+        display:
+            none;
+
+    }
+
+
+    .efficiency-values {
+
+        grid-template-columns:
+            1fr
+            24px
+            1fr;
+
+    }
+
+
+    .efficiency-arrow {
+
+        width:
+            24px;
+
+        height:
+            24px;
+
+        font-size:
+            .5rem;
+
+    }
+
+
+    .money-result-value strong {
+
+        font-size:
+            2.25rem;
+
+    }
+
+
+    .yearly-result strong {
+
+        font-size:
+            .8rem;
+
+    }
+
+
+    .hero-intelligence-flow {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .intelligence-flow-item {
+
+        justify-content:
+            flex-start;
+
+    }
+
+
+    .product-dashboard-header {
+
+        align-items:
+            flex-start;
+
+    }
+
+
+    .product-health {
+
+        font-size:
+            .48rem;
+
+        padding:
+            .3rem
+            .45rem;
+
+    }
+
+
+    .product-health-dot {
+
+        width:
+            4px;
+
+        height:
+            4px;
+
+    }
+
+
+    .product-chart {
+
+        display:
+            none;
+
+    }
+
+
+    .product-insight-card {
+
+        position:
+            relative;
+
+        right:
+            auto;
+
+        bottom:
+            auto;
+
+        max-width:
+            100%;
+
+        margin-top:
+            .7rem;
+
+    }
+
+}
+
+
+@media (max-width: 760px) {
+
+    .hero-motion-video {
+        opacity: .07;
+        filter: saturate(.12) contrast(.88) brightness(1.08) blur(1px);
+    }
+
+    .hero-motion-data {
+        display: none;
+    }
+
+    .hero-motion-wash {
+        background:
+            radial-gradient(
+                ellipse 75% 58% at 50% 42%,
+                rgba(255,255,255,.48) 0%,
+                rgba(255,255,255,.82) 58%,
+                #ffffff 100%
+            );
+    }
+
+}
+
+/* ==========================================================
+   17. ACCESSIBILITY
+========================================================== */
+
+.reality-calculate:focus-visible,
+.hero-btn:focus-visible,
+.result-cta:focus-visible,
+.selected-vehicle-change:focus-visible,
+.vehicle-suggestion:focus-visible,
+.hero-product-link:focus-visible {
+
+    outline:
+        3px solid
+        rgba(37,99,235,.28);
+
+    outline-offset:
+        3px;
+
+}
+
+
+/* ==========================================================
+   18. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        scroll-behavior:
+            auto !important;
+
+        animation-duration:
+            .01ms !important;
+
+        animation-iteration-count:
+            1 !important;
+
+        transition-duration:
+            .01ms !important;
+
+    }
+
+
+    .hero-bg-orb,
+    .hero-motion-scan,
+    .hero-eyebrow-dot,
+    .result-orbit-ring,
+    .product-insight-card {
+
+        animation:
+            none !important;
+
+    }
+
+
+    .hero-motion {
+
+        opacity: 0 !important;
+
+    }
+
+    .hero-motion-video {
+
+        display: none !important;
+
+    }
+
+    .efficiency-bar-fill {
+
+        transition:
+            none !important;
+
+    }
+
+}
+
+
+/* ==========================================================
+   19. FORM AUTOFILL
+========================================================== */
+
+.reality-input:-webkit-autofill,
+.reality-select:-webkit-autofill {
+
+    -webkit-text-fill-color:
+        var(--revlo-ink);
+
+    box-shadow:
+        0 0 0 1000px
+        #ffffff
+        inset;
+
+}
+
+
+/* ==========================================================
+   20. NUMBER INPUT CLEANUP
+========================================================== */
+
+.reality-input[type="number"]::-webkit-inner-spin-button,
+.reality-input[type="number"]::-webkit-outer-spin-button {
+
+    margin: 0;
+
+    -webkit-appearance:
+        none;
+
+}
+
+
+.reality-input[type="number"] {
+
+    -moz-appearance:
+        textfield;
+
+}
+
+
+/* ==========================================================
+   END — REVLO HERO EXPERIENCE
+========================================================== */

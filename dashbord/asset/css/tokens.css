@@ -1,0 +1,68 @@
+/* ═══════════════════════════════════════════════════════════
+   REVLO — tokens.css
+   Single source of truth for color, type, and spacing tokens
+   used across dashboard.php's stylesheets.
+
+   Load this FIRST, before dashboard-core.css / dashboard-hero.css /
+   dashboard-weat.css / dashboard.css / sidebar.css / refuel.css.
+   Those files should reference these vars, not redeclare them.
+
+   Palette modeled on garage.css (--bg / --card / --card2 / --border),
+   the cleanest existing implementation — dashboard's own --bg-card /
+   --bg-raised naming is kept since more files already depend on it,
+   but the *values* now match garage.css's navy scale exactly so a
+   card looks identical whether it's on dashboard.php or garage.php.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Base surfaces (navy scale — matches garage.css) ── */
+  --bg:          #0F1117;   /* page background */
+  --bg-card:     #1B202B;   /* standard card */
+  --bg-raised:   #202634;   /* nested/raised surface inside a card */
+  --bg-hover:    #262D3D;   /* hover state on raised surfaces */
+  --bg-card-alt: #171B24;   /* secondary card tone, used sparingly */
+
+  --border:      rgba(255, 255, 255, 0.08);
+  --border-med:  rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.20);
+
+  /* ── Brand (Revlo red — dashboard/Pulse/Drive/Care identity) ── */
+  --brand-primary: #FF3D24;
+  --brand-orange:  #FF523B;
+  --grad-brand-red: linear-gradient(135deg, #ff8a2b 0%, #ff7503 45%, #fa0d2d 100%);
+
+  /* Garage™ keeps its own gold identity — defined here too so
+     garage.php can drop its duplicate --brand/--brand-light block
+     and just pull the base surfaces from this file. */
+  --brand-gold:       #E8AF12;
+  --brand-gold-light: #FFD24C;
+  --brand-gold-dark:  #B8850A;
+  --grad-brand-gold:  linear-gradient(135deg, #E8AF12, #FFD24C);
+
+  /* ── Functional accents (metric cards, badges, status) ── */
+  --red:    #E63946;
+  --blue:   #3B82F6;
+  --teal:   #06B6D4;
+  --purple: #8B5CF6;
+  --green:  #10B981;
+  --orange: #F59E0B;
+
+  /* ── Text scale ── */
+  --text-1: #F0F2FE;
+  --text-2: #8A8FA8;
+  --text-3: #525670;
+
+  /* ── Layout ── */
+  --sidebar-w: 240px;
+  --topbar-h:  60px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* ── Type ── */
+  --font-ui:   'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --transition: 0.18s ease;
+}

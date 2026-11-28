@@ -1,0 +1,477 @@
+/* ==========================================================
+   REVLO — BLUE BRAND THEME
+   Global color tokens / safe override layer
+
+   This file is loaded after the other landing-page section CSS
+   files from index.php, so these root tokens can be consumed by
+   the existing section styles without changing PHP or JavaScript.
+   ========================================================== */
+
+:root{
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --primary-light: #60A5FA;
+    --secondary: #60A5FA;
+
+    --brand-blue: #2563EB;
+    --brand-blue-dark: #1D4ED8;
+    --brand-blue-deep: #1E3A8A;
+    --brand-blue-light: #93C5FD;
+    --brand-blue-soft: #DBEAFE;
+
+    /* Existing alert tokens are intentionally mapped to blue so
+       old red-accent components also follow the new brand. */
+    --alert: #2563EB;
+    --alert-dark: #1D4ED8;
+    --alert-soft: #3B82F6;
+    --alert-glow: rgba(37,99,235,.35);
+
+    --ink: #172033;
+    --ink-soft: rgba(23,32,51,.62);
+    --ink-faint: rgba(23,32,51,.36);
+
+    --paper: #FFFFFF;
+}
+
+/* ==========================================================
+   ABOUT — "What Revlo does, in plain words" (#about / .abt-*)
+
+   A dark stage, kept from the old About so the page still
+   alternates light and dark. The one bright element is the
+   white "Check us out" panel, because trust is the job of
+   this section. Everything else stays quiet.
+   All classes are prefixed abt- so nothing else is touched.
+   ========================================================== */
+
+.abt,
+.abt *,
+.abt *::before,
+.abt *::after{
+    box-sizing: border-box;
+}
+
+.abt{
+    --abt-bg:         #07111F;
+    --abt-bg-soft:    #0B1730;
+    --abt-ink:        #F4F8FF;
+    --abt-soft:       rgba(244,248,255,.72);
+    --abt-line:       rgba(244,248,255,.14);
+    --abt-blue:       #60A5FA;
+    --abt-blue-deep:  #1D4ED8;
+    --abt-panel-ink:  #0B1220;
+    --abt-panel-soft: #4B5B70;
+    --abt-panel-line: #DDE6F3;
+    --abt-display:    var(--font-display, "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --abt-body:       var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+
+    position: relative;
+    padding: clamp(4.5rem, 9vw, 8rem) 0;
+    background:
+        radial-gradient(620px 440px at 10% 4%, rgba(37,99,235,.28), transparent 62%),
+        linear-gradient(180deg, var(--abt-bg), var(--abt-bg-soft));
+    color: var(--abt-ink);
+    font-family: var(--abt-body);
+}
+
+.abt .abt-wrap{
+    width: min(100% - 2rem, 1240px);
+    margin-inline: auto;
+}
+
+/* two-column rows: label/headline on the left, text on the right */
+.abt .abt-row{
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.5rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+}
+
+.abt .abt-row + .abt-row{
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--abt-line);
+}
+
+/*=========================================
+    WHAT WE DO
+=========================================*/
+
+.abt .abt-title{
+    margin: 0 0 1.25rem;
+    font-family: var(--abt-display);
+    font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -.015em;
+    color: var(--abt-ink);
+}
+
+.abt .abt-lede{
+    max-width: 44ch;
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: var(--abt-soft);
+}
+
+.abt .abt-roles{
+    margin: 0;
+    padding: 0;
+}
+
+.abt .abt-role-row{
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: .75rem 1.5rem;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--abt-line);
+}
+
+.abt .abt-role-row:first-child{
+    padding-top: 0;
+    border-top: 0;
+}
+
+.abt .abt-role-row dt{
+    display: flex;
+    align-items: baseline;
+    gap: .7rem;
+    margin: 0;
+    font-family: var(--abt-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--abt-ink);
+}
+
+.abt .abt-role-row dt i{
+    font-size: .95rem;
+    color: var(--abt-blue);
+}
+
+.abt .abt-role-row dd{
+    margin: 0;
+    max-width: 58ch;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: var(--abt-soft);
+}
+
+/*=========================================
+    OUR ROLE
+=========================================*/
+
+.abt .abt-label{
+    margin: 0;
+    font-family: var(--abt-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--abt-ink);
+}
+
+.abt .abt-note-text{
+    max-width: 58ch;
+    margin: 0;
+    padding-left: 1.25rem;
+    border-left: 3px solid var(--abt-blue);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    color: var(--abt-ink);
+}
+
+/*=========================================
+    THINGS YOU CAN CHECK  (the one bright panel)
+=========================================*/
+
+.abt .abt-trust{
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border-radius: 24px;
+    background: #FFFFFF;
+    color: var(--abt-panel-ink);
+    box-shadow: 0 30px 70px -30px rgba(0,0,0,.65);
+}
+
+.abt .abt-trust-title{
+    margin: 0 0 .5rem;
+    font-family: var(--abt-display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--abt-panel-ink);
+}
+
+.abt .abt-trust-sub{
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--abt-panel-soft);
+}
+
+.abt .abt-checks{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem 1.75rem;
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.abt .abt-check{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--abt-panel-line);
+}
+
+.abt .abt-check-icon{
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 1rem;
+    border-radius: 12px;
+    background: #E8F0FF;
+    color: var(--abt-blue-deep);
+    font-size: 1rem;
+}
+
+.abt .abt-check h4{
+    margin: 0 0 .45rem;
+    font-family: var(--abt-body);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--abt-panel-ink);
+}
+
+.abt .abt-check p{
+    margin: 0 0 1rem;
+    font-size: .94rem;
+    line-height: 1.6;
+    color: var(--abt-panel-soft);
+}
+
+.abt .abt-check-link{
+    margin-top: auto;
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--abt-blue-deep);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+}
+
+.abt .abt-check-link:hover{
+    color: #1E3A8A;
+}
+
+.abt .abt-check-link:focus-visible{
+    outline: 3px solid rgba(37,99,235,.55);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/*=========================================
+    CLOSING BELIEF
+=========================================*/
+
+.abt .abt-closing{
+    align-items: center;
+}
+
+.abt .abt-closing-title{
+    margin: 0;
+    font-family: var(--abt-display);
+    font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    color: var(--abt-ink);
+}
+
+.abt .abt-closing-text{
+    max-width: 52ch;
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: var(--abt-soft);
+}
+
+/*=========================================
+    RESPONSIVE
+=========================================*/
+
+@media (max-width: 1099px){
+    .abt .abt-checks{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 899px){
+    .abt .abt-row{
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 639px){
+    .abt .abt-role-row{
+        grid-template-columns: 1fr;
+        gap: .5rem;
+    }
+
+    .abt .abt-checks{
+        grid-template-columns: 1fr;
+    }
+
+    .abt .abt-trust{
+        border-radius: 18px;
+    }
+}
+
+/* ==========================================================
+   BLUE ACCENT OVERRIDES
+   Keeps the existing HTML/JS untouched while making the landing
+   page consistently blue wherever the imported section styles
+   expose common accent classes.
+   (The old .ab-eyebrow and .ab-section entries were removed
+   because those classes no longer exist.)
+   ========================================================== */
+
+.btn-primary,
+.platform-btn,
+.audience-cta-primary,
+.rd-cta{
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+
+.btn-primary:hover,
+.platform-btn:hover,
+.audience-cta-primary:hover,
+.rd-cta:hover{
+    background: linear-gradient(135deg, #1D4ED8, #1E3A8A);
+    border-color: #1D4ED8;
+}
+
+.btn-outline{
+    border-color: rgba(37,99,235,.45);
+    color: #2563EB;
+}
+
+.btn-outline:hover{
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+}
+
+.section-tag,
+.hw-eyebrow,
+.rd-eyebrow,
+.df-eyebrow{
+    color: #2563EB;
+}
+
+.section-tag{
+    border-color: rgba(37,99,235,.28);
+    background: rgba(37,99,235,.08);
+}
+
+.hero-title-accent,
+.hero-title-accent-alt{
+    color: #2563EB;
+}
+
+.hero-badge-dot,
+.status-dot,
+.dashboard-meter-live-dot{
+    background: #2563EB;
+}
+
+/* NOTE: .featured-badge intentionally removed from this list.
+   It was swept in here by mistake — it's the whole "REVLO PRO"
+   badge (solid blue background), not a small icon/text accent
+   like the others below. color:#2563EB made its own text
+   invisible against itself (blue text on a blue pill). */
+.platform-powered i,
+.platform-powered strong,
+.platform-card-footer i,
+.platform-card-footer span,
+.audience-card .card-icon,
+.audience-card li i{
+    color: #2563EB;
+}
+
+.platform-card:hover,
+.audience-card:hover,
+.pricing-card:hover{
+    border-color: rgba(37,99,235,.35);
+}
+
+.platform-card.featured,
+.audience-card.featured,
+.pricing-card.featured-price{
+    border-color: rgba(37,99,235,.40);
+}
+
+.dashboard-health-fill{
+    background: linear-gradient(90deg, #2563EB, #60A5FA);
+}
+
+.hero-floating-card i,
+.rd-feature__icon,
+.rd-callout__icon,
+.df-col-icon--revlo,
+.df-closing-icon{
+    color: #2563EB;
+}
+
+.rd-stat__value{
+    color: #2563EB;
+}
+
+.hw-step__marker,
+.hw-line__fill{
+    background: #2563EB;
+}
+
+.hw-step__icon{
+    color: #2563EB;
+    border-color: rgba(37,99,235,.28);
+    background: rgba(37,99,235,.08);
+}
+
+.df-col--revlo{
+    border-color: rgba(37,99,235,.35);
+    box-shadow: 0 24px 60px -28px rgba(37,99,235,.40);
+}
+
+/* NOTE: .df-col--revlo .df-cell i and .df-badge intentionally
+   removed from this list — same blue-on-blue collision as
+   .featured-badge above. difference.css already sets both of
+   these to color:#fff against a solid blue gradient background
+   (the checkmark icons and the "ALL-IN-ONE PLATFORM" pill).
+   Overriding them to #2563EB here made the text/icon invisible
+   against its own background. */
+.df-badge{
+    color: #2563EB;
+}
+
+.pricing-card.featured-price .popular{
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+}
+
+.pricing-trust i{
+    color: #2563EB;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .btn-primary,
+    .btn-outline,
+    .platform-btn,
+    .audience-cta-primary,
+    .rd-cta{
+        transition: none !important;
+    }
+}

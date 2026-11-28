@@ -1,0 +1,2132 @@
+/*=========================================================
+  REVLO PULSE™  (vehicle-log.php)  —  vehicle-log.css
+  Light theme · production build
+
+  Brand: red -> orange gradient (Pulse identity). Surfaces,
+  shadows and type scale match the dashboard.
+
+  Responsive strategy (mobile-first fixes in this version):
+  - Every grid track is minmax(0, 1fr) and every grid/flex
+    child that holds text has min-width:0. A bare `1fr` track
+    has an implicit min-content floor, so one long value
+    (e.g. an insurance expiry string) used to push the whole
+    Vehicle Health grid wider than its card on phones.
+  - Health values WRAP instead of nowrap + ellipsis, so
+    nothing important is silently cut off.
+  - Vehicle card padding/radius scale down per breakpoint
+    (it was a fixed 34px 38px, leaving ~260px of content
+    width on a 375px phone).
+  - Health grid stays 2 x 2 on phones using a compact stacked
+    card; it only drops to 1 column on very narrow screens.
+  - "Change Photo" is always visible on touch devices (there
+    is no hover on a phone, so it was unreachable).
+
+  Breakpoints: 1100 / 900 / 700 / 600 / 480 / 360
+=========================================================*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+:root {
+
+    /* ── Canvas / surfaces ── */
+    --bg:      #F3F6FA;
+    --bg-deep: #EDF2F8;
+    --card:    #FFFFFF;
+    --card2:   #F8FAFC;
+    --card3:   #F1F5F9;
+    --border:        #DFE6EF;
+    --border-soft:   #EAF0F6;
+    --border-strong: #CDD7E4;
+
+    /* ── Text ── */
+    --text:  #172033;
+    --muted: #59677D;
+    --muted2:#8794A8;
+
+    /* ── Brand ── */
+    --brand-red:    #fd2d37d5;
+    --brand-orange: #fb694c;
+    --brand-gradient:      linear-gradient(135deg, var(--brand-orange), var(--brand-red));
+    --brand-gradient-rev:  linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+    --brand-gradient-warm: linear-gradient(135deg, #f70a0a, var(--brand-orange), var(--brand-red));
+
+    --brand-soft: rgba(232,124,18,.12);
+    --brand-line: rgba(232,124,18,.28);
+
+    /* ── Card tints ── */
+    --tint-orange: linear-gradient(148deg, #FFFFFF 0%, #FFF3E7 60%, #FFEAD6 100%);
+    --tint-red:    linear-gradient(148deg, #FFFFFF 0%, #FFEDED 60%, #FFE1E1 100%);
+    --tint-amber:  linear-gradient(148deg, #FFFFFF 0%, #FFF6E9 60%, #FFEFD9 100%);
+    --tint-neutral:linear-gradient(148deg, #FFFFFF 0%, #F4F7FB 60%, #EEF2F8 100%);
+
+    --glow-orange: radial-gradient(circle at 100% 0%, rgba(232,124,18,.10), transparent 55%);
+    --glow-red:    radial-gradient(circle at 100% 0%, rgba(253,45,45,.09), transparent 55%);
+    --glow-amber:  radial-gradient(circle at 100% 0%, rgba(255,182,92,.12), transparent 55%);
+
+    /* Blue: data-viz only (chart line) */
+    --data-blue: #2563EB;
+
+    /* Good states */
+    --green:      #16A34A;
+    --green-soft: #EFFCF3;
+    --green-line: rgba(22,163,74,.22);
+
+    /* Shadows */
+    --shadow-card:
+        0 2px 5px rgba(15, 23, 42, .025),
+        0 10px 28px rgba(15, 23, 42, .045);
+    --shadow-hover:
+        0 6px 12px rgba(15, 23, 42, .035),
+        0 18px 38px rgba(15, 23, 42, .075);
+    --shadow-deep:
+        0 18px 50px rgba(15, 23, 42, .13);
+
+    --font-ui:   "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, monospace;
+}
+
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR TOKEN FALLBACKS
+   sidebar.css expects these tokens; this page has no shared
+   tokens file, so they are defined here. If a shared
+   tokens.css exists, link it and delete this block.
+   ───────────────────────────────────────────────────────── */
+:root {
+    --z-sidebar:  1000;
+    --z-dropdown: 1100;
+
+    --bg-sidebar: linear-gradient(180deg, #0A274A 0%, #09213E 55%, #081F39 100%);
+    --text-on-dark: #FFFFFF;
+
+    --sidebar-width: 290px;
+
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-7: 28px;
+
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+
+    --transition:      220ms;
+    --transition-fast: 150ms;
+    --ease-standard: cubic-bezier(.2,.8,.2,1);
+
+    --success: #22C55E;
+
+    --text-xs: 9px;
+    --text-sm: 11px;
+
+    --weight-regular:  400;
+    --weight-medium:   500;
+    --weight-semibold: 600;
+    --weight-bold:     700;
+
+    --revlo-blue:       #2563EB;
+    --revlo-blue-light: #60A5FA;
+    --revlo-blue-soft:  #EEF5FF;
+
+    --border-light:  #EAF0F6;
+
+    --shadow-xl: 0 18px 50px rgba(15,23,42,.13);
+
+    --bg-surface-hover: #F1F5F9;
+    --bg-surface-soft:  #F8FAFC;
+    --text-primary:   var(--text);
+    --text-tertiary:  var(--muted2);
+
+    --overlay-dark: rgba(6,20,38,.48);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.content {
+    margin-left: 290px;
+    padding: 40px 42px;
+    min-height: 100vh;
+    position: relative;
+    min-width: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .content {
+        margin-left: 0;
+        padding: 24px 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .content {
+        padding: 18px 14px;
+    }
+}
+
+
+
+/* for the hamburgsre */
+/* Mobile top bar: hamburger + back to dashboard */
+/* .mobile-topbar { display: none; }
+
+@media (max-width: 768px) {
+    .mobile-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        background: rgba(255, 255, 255, .92);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--card);
+        color: var(--text);
+        font-size: 16px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-topbar-title {
+        flex: 1;
+        min-width: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .mobile-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 100px;
+        background: var(--brand-soft);
+        border: 1px solid var(--brand-line);
+        color: #C25A00;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+} */
+/*=========================================================
+  AMBIENT
+=========================================================*/
+
+.ambient {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .05;
+}
+
+.orb-1 { width: 380px; height: 380px; background: var(--brand-red);    top: -140px; right: -120px; }
+.orb-2 { width: 300px; height: 300px; background: var(--brand-orange); bottom: 10%;  left: -120px; }
+.orb-3 { width: 240px; height: 240px; background: var(--brand-red);    bottom: 30%;  right: 15%;   }
+
+
+/*=========================================================
+  PULSE HERO
+=========================================================*/
+
+.pulse-hero {
+    position: relative;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+    padding: 42px 46px;
+    background:
+        var(--glow-orange),
+        linear-gradient(145deg, #FFFFFF 0%, #FBFCFE 60%, #FFF6EC 100%);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    margin-bottom: 32px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+}
+
+.pulse-hero::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background: var(--brand-gradient);
+}
+
+.pulse-hero-left {
+    max-width: 700px;
+    flex: 1;
+    min-width: 0;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 17px;
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-line);
+    color: #C25A00;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.pulse-hero-left h1 {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -.02em;
+    margin-bottom: 14px;
+    color: var(--text);
+}
+
+.pulse-hero-left p {
+    font-size: 15.5px;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 26px;
+    max-width: 520px;
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 14px;
+    background: var(--brand-gradient);
+    color: #fff;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: 14.5px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .25s;
+    box-shadow: 0 10px 26px rgba(253,45,45,.24);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(253,45,45,.32);
+}
+
+.btn-primary:active {
+    transform: translateY(-1px);
+}
+
+.btn-primary:focus-visible {
+    outline: 2px solid var(--brand-orange);
+    outline-offset: 3px;
+}
+
+.pulse-hero-right {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 268px;
+}
+
+/* ── Efficiency Score (relocated into hero) ── */
+
+.pulse-hero-right .analytics-row--single {
+    display: block;
+    margin-bottom: 0;
+}
+
+.pulse-hero-right .analytics-row .analytics-card.analytics-card--efficiency {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    background: linear-gradient(160deg, #1E1206, #2A1204);
+    border: 1px solid rgba(232,124,18,.35);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 16px 34px rgba(232,124,18,.24);
+}
+
+.pulse-hero-right .analytics-row .analytics-card.analytics-card--efficiency:hover {
+    transform: none;
+    border-color: rgba(232,124,18,.35);
+    box-shadow: 0 16px 34px rgba(232,124,18,.24);
+}
+
+.pulse-hero-right .ac-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 16px;
+    box-shadow: 0 8px 18px rgba(232,124,18,.30);
+}
+
+.pulse-hero-right .ac-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,.6);
+}
+
+.pulse-hero-right .ac-amount {
+    font-size: 36px;
+    line-height: 1;
+    margin-top: 2px;
+    background: var(--brand-gradient-warm);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.pulse-hero-right .ac-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,.45);
+}
+
+.pulse-hero-right .ac-empty-msg {
+    color: rgba(255,255,255,.75);
+}
+
+.pulse-hero-right .ac-empty-sub {
+    color: rgba(255,255,255,.45);
+}
+
+@media (max-width: 900px) {
+    .pulse-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 30px;
+        gap: 26px;
+    }
+    .pulse-hero-left h1 { font-size: 30px; }
+    .pulse-hero-right {
+        width: 100%;
+        align-self: stretch;
+    }
+}
+
+@media (max-width: 480px) {
+    .pulse-hero {
+        padding: 24px 20px;
+        border-radius: 22px;
+        margin-bottom: 22px;
+        gap: 22px;
+    }
+    .hero-badge { margin-bottom: 16px; }
+    .pulse-hero-left h1 { font-size: 26px; }
+    .pulse-hero-left p {
+        font-size: 14px;
+        line-height: 1.65;
+        margin-bottom: 20px;
+    }
+    .pulse-hero-left .btn-primary {
+        width: 100%;
+    }
+    .pulse-hero-right .analytics-row .analytics-card.analytics-card--efficiency {
+        padding: 18px;
+    }
+    .pulse-hero-right .ac-amount { font-size: 32px; }
+}
+
+
+/*=========================================================
+  VEHICLE OVERVIEW CARD  (photo / details / health)
+=========================================================*/
+
+.pulse-vehicle-card {
+    position: relative;
+
+    background: linear-gradient(145deg, #FFFFFF 0%, #FBFCFE 100%);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 34px 38px;
+    margin-bottom: 32px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+}
+
+.pulse-vehicle-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background: var(--brand-gradient-rev);
+}
+
+/* minmax(0, …) on every flexible track: stops long text from
+   forcing the grid wider than the card. */
+.pulse-hero-grid {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 36px;
+    align-items: stretch;
+}
+
+.pulse-hero-grid > * {
+    min-width: 0;
+}
+
+/* ── Photo ── */
+
+.pulse-photo-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 32%, rgba(232,124,18,.14), transparent 65%),
+        linear-gradient(160deg, #FFF3E7, #FFE7D2);
+    border: 1px solid var(--brand-line);
+    box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.6),
+        0 16px 34px rgba(232,124,18,.16);
+}
+
+.pulse-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 14px;
+    background: linear-gradient(to top, rgba(0,0,0,.55), transparent 60%);
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+.pulse-photo-frame:hover .photo-overlay,
+.pulse-photo-frame:focus-within .photo-overlay {
+    opacity: 1;
+}
+
+.photo-change-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.92);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s, color .2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.photo-change-btn:hover {
+    background: var(--brand-orange);
+    border-color: var(--brand-orange);
+    color: #fff;
+}
+
+/* Touch devices have no hover: keep the control visible. */
+@media (hover: none) {
+    .photo-overlay {
+        opacity: 1;
+        background: linear-gradient(to top, rgba(0,0,0,.38), transparent 45%);
+    }
+}
+
+/* ── Details ── */
+
+.pulse-details {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding-right: 22px;
+    border-right: 1px solid var(--border);
+    min-width: 0;
+}
+
+.pulse-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 6px 14px;
+    background: var(--green-soft);
+    border: 1px solid var(--green-line);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.pulse-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px var(--green-soft);
+    flex-shrink: 0;
+}
+
+.pulse-vehicle-name {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+}
+
+.pulse-registration {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-family: var(--font-mono);
+    min-width: 0;
+}
+
+.pulse-registration i {
+    color: var(--muted2);
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.pulse-registration span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.pulse-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.spec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.spec-chip i {
+    color: var(--brand-orange);
+    font-size: 11px;
+}
+
+/* ── Vehicle Health ── */
+
+.pulse-health {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted2);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.section-title i {
+    color: var(--brand-red);
+    font-size: 12px;
+}
+
+.health-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.health-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 13px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.health-card:hover {
+    border-color: var(--border-strong);
+    background: #fff;
+    box-shadow: var(--shadow-card);
+}
+
+.health-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-soft);
+    color: var(--brand-orange);
+    font-size: 14px;
+}
+
+.health-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+}
+
+.health-content span {
+    font-size: 11px;
+    color: var(--muted2);
+    line-height: 1.3;
+}
+
+/* Wraps instead of ellipsis so statuses are never cut off. */
+.health-content strong {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* ── Overview card: tablet (photo + details on a row, health below) ── */
+@media (max-width: 1100px) {
+    .pulse-vehicle-card {
+        padding: 30px;
+    }
+
+    .pulse-hero-grid {
+        grid-template-columns: 160px minmax(0, 1fr);
+        gap: 26px 28px;
+    }
+
+    .pulse-details {
+        border-right: none;
+        padding-right: 0;
+        justify-content: center;
+    }
+
+    .pulse-health {
+        grid-column: 1 / -1;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+    }
+}
+
+/* ── Overview card: phones ── */
+@media (max-width: 600px) {
+    .pulse-vehicle-card {
+        padding: 22px 16px 18px;
+        border-radius: 22px;
+        margin-bottom: 24px;
+    }
+
+    .pulse-hero-grid {
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 18px 16px;
+    }
+
+    .pulse-photo-frame {
+        border-radius: 18px;
+    }
+
+    /* Icon-only "Change Photo" so it fits the small frame */
+    .photo-overlay { padding-bottom: 8px; }
+    .photo-change-btn {
+        font-size: 0;
+        gap: 0;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        justify-content: center;
+    }
+    .photo-change-btn i { font-size: 13px; }
+
+    .pulse-details { gap: 10px; }
+    .pulse-status { font-size: 11px; padding: 5px 11px; }
+    .pulse-vehicle-name { font-size: 20px; }
+    .pulse-registration { font-size: 12.5px; }
+    .pulse-specs { gap: 8px; margin-top: 2px; }
+    .spec-chip { padding: 6px 11px; font-size: 11px; }
+
+    .pulse-health {
+        padding-top: 18px;
+        gap: 12px;
+    }
+
+    /* Health: 2 x 2, compact stacked cards */
+    .health-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .health-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+    .health-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    .health-content {
+        width: 100%;
+        gap: 2px;
+    }
+
+    .health-content span { font-size: 10.5px; }
+    .health-content strong { font-size: 13.5px; }
+}
+
+/* ── Very small phones: stack the photo above the details ── */
+@media (max-width: 380px) {
+    .pulse-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pulse-photo-frame {
+        max-width: 140px;
+    }
+
+    .photo-change-btn {
+        font-size: 12px;
+        gap: 6px;
+        width: auto;
+        height: auto;
+        padding: 7px 12px;
+    }
+}
+
+@media (max-width: 340px) {
+    .health-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .health-card {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+
+/*=========================================================
+  ANALYTICS ROW (stat cards)
+=========================================================*/
+
+.analytics-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.analytics-row--single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.analytics-card {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 22px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    min-width: 0;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.analytics-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--brand-gradient);
+    opacity: .85;
+}
+
+.analytics-row .analytics-card:nth-child(1) {
+    background: var(--tint-orange);
+    border-color: rgba(232,124,18,.16);
+}
+
+.analytics-row .analytics-card:nth-child(2) {
+    background: var(--tint-red);
+    border-color: rgba(253,45,45,.16);
+}
+
+.analytics-row .analytics-card:nth-child(2)::after {
+    background: var(--brand-gradient-rev);
+}
+
+.analytics-row .analytics-card:nth-child(3) {
+    background: var(--tint-amber);
+    border-color: rgba(255,182,92,.22);
+}
+
+.analytics-row .analytics-card:nth-child(3)::after {
+    background: var(--brand-gradient-warm);
+}
+
+.analytics-card--accent:hover {
+    transform: translateY(-4px);
+    border-color: rgba(232,124,18,.35);
+    box-shadow: var(--shadow-hover);
+}
+
+.ac-icon-wrap {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: #fff;
+    background: var(--brand-gradient);
+    box-shadow: 0 8px 18px rgba(232,124,18,.28);
+}
+
+.analytics-row .analytics-card:nth-child(2) .ac-icon-wrap {
+    background: var(--brand-gradient-rev);
+    box-shadow: 0 8px 18px rgba(253,45,45,.28);
+}
+
+.analytics-row .analytics-card:nth-child(3) .ac-icon-wrap {
+    background: var(--brand-gradient-warm);
+    box-shadow: 0 8px 18px rgba(255,182,92,.28);
+}
+
+.ac-body {
+    min-width: 0;
+    flex: 1;
+}
+
+.ac-label {
+    font-size: 12px;
+    color: var(--muted2);
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.ac-amount {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.ac-sub {
+    font-size: 11.5px;
+    color: var(--muted2);
+    line-height: 1.45;
+}
+
+/* Fourth card — Full Tank Range */
+.analytics-card--fuel-left {
+    background: var(--tint-red);
+    border-color: rgba(253,45,45,.16);
+}
+
+.analytics-card--fuel-left::after {
+    background: var(--brand-gradient-rev);
+}
+
+.analytics-card--fuel-left .ac-icon-wrap {
+    background: linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+    box-shadow: 0 8px 18px rgba(253,45,45,.28);
+}
+
+@media (max-width: 1100px) {
+    .analytics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .analytics-row--single { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .analytics-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .analytics-card {
+        padding: 16px 18px 19px;
+        border-radius: 18px;
+        gap: 13px;
+    }
+
+    .ac-icon-wrap {
+        width: 40px;
+        height: 40px;
+        font-size: 15px;
+    }
+
+    .ac-amount { font-size: 20px; }
+}
+
+
+/*=========================================================
+  LAST REFUEL CARD
+=========================================================*/
+
+.analytics-card--last-refuel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 22px;
+    cursor: pointer;
+    background: var(--card);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.analytics-card--last-refuel:not(.is-empty):hover {
+    transform: translateY(-4px);
+    border-color: rgba(232,124,18,.35);
+    box-shadow: var(--shadow-hover);
+}
+
+.analytics-card--last-refuel:focus-visible {
+    outline: 2px solid var(--brand-orange);
+    outline-offset: 2px;
+}
+
+.lrc-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.lrc-header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.lrc-header-text .ac-label {
+    margin-bottom: 4px;
+}
+
+.lrc-date {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.lrc-mileage-badge {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lrc-mileage-badge.is-checkpoint {
+    background: var(--green-soft);
+    border: 1px solid var(--green-line);
+    color: var(--green);
+}
+
+.lrc-mileage-badge.is-muted {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--muted2);
+}
+
+.lrc-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.lrc-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.lrc-stat span {
+    font-size: 11px;
+    color: var(--muted2);
+}
+
+.lrc-stat strong {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--text);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.lrc-station-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.lrc-station-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 11px 13px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.lrc-station-item > div {
+    min-width: 0;
+}
+
+.lrc-station-item i {
+    color: var(--muted2);
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.lrc-station-item span {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted2);
+    margin-bottom: 2px;
+}
+
+.lrc-station-item strong {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.lrc-empty {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 26px 0;
+    color: var(--muted2);
+    text-align: center;
+}
+
+.lrc-empty i {
+    font-size: 24px;
+    opacity: .5;
+}
+
+.lrc-empty p {
+    font-size: 13px;
+}
+
+.analytics-card--last-refuel.is-empty {
+    cursor: default;
+}
+
+.analytics-card--last-refuel.is-empty .lrc-stats,
+.analytics-card--last-refuel.is-empty .lrc-station-row {
+    display: none;
+}
+
+.analytics-card--last-refuel.is-empty .lrc-empty {
+    display: flex;
+}
+
+@media (max-width: 700px) {
+    .lrc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lrc-station-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .analytics-card--last-refuel {
+        padding: 18px 16px;
+        gap: 16px;
+    }
+
+    .lrc-header { flex-wrap: wrap; gap: 12px; }
+    .lrc-mileage-badge {
+        order: 3;
+        margin-left: 54px; /* aligns under the header text, past the icon */
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    .lrc-stats { gap: 14px; }
+    .lrc-stat strong { font-size: 14px; }
+}
+
+
+/*=========================================================
+  MILEAGE TREND CHART CARD
+=========================================================*/
+
+.chart-card {
+    position: relative;
+
+    background: var(--glow-orange), var(--card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    min-width: 0;
+}
+
+.chart-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--brand-gradient);
+    opacity: .85;
+}
+
+.chart-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 22px;
+    gap: 16px;
+}
+
+.chart-card-header > div:first-child {
+    min-width: 0;
+}
+
+.chart-card-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+}
+
+.chart-card-header p {
+    font-size: 12.5px;
+    color: var(--muted2);
+}
+
+.chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    padding-top: 4px;
+}
+
+.cl-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.cl-dot.blue {
+    background: var(--data-blue);
+}
+
+.chart-area {
+    position: relative;
+    min-height: 210px;
+}
+
+.chart-empty {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 46px 0;
+    color: var(--muted2);
+    text-align: center;
+}
+
+.chart-empty i {
+    font-size: 26px;
+    opacity: .5;
+}
+
+.chart-empty p {
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .chart-card {
+        padding: 22px 16px;
+        border-radius: 22px;
+    }
+
+    .chart-card-header {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .chart-card-header h3 { font-size: 16.5px; }
+    .chart-area { min-height: 190px; }
+}
+
+
+/*=========================================================
+  FUEL HISTORY — DATA SECTION
+=========================================================*/
+
+.data-section {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    min-width: 0;
+}
+
+.data-section::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--muted2), transparent);
+    opacity: .35;
+}
+
+.ds-header {
+    margin-bottom: 20px;
+}
+
+.ds-title-group {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.ds-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-soft);
+    color: var(--brand-orange);
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.ds-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+}
+
+.ds-sub {
+    font-size: 12.5px;
+    color: var(--muted2);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 640px;
+}
+
+.data-table thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--muted2);
+    padding: 0 12px 13px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.data-table th.center,
+.data-table td.center {
+    text-align: center;
+}
+
+.ds-info-icon {
+    margin-left: 5px;
+    font-size: 11px;
+    color: var(--muted2);
+    cursor: help;
+}
+
+.data-table tbody tr {
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.data-table tbody tr:hover {
+    background: var(--card2);
+}
+
+.data-table tbody td {
+    padding: 13px 12px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border-soft);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+}
+
+.data-table tbody td:first-child {
+    font-family: var(--font-ui);
+    color: var(--muted);
+}
+
+.cell-hint {
+    color: var(--green);
+    margin-left: 4px;
+}
+
+.cell-muted {
+    color: var(--muted2);
+    font-family: var(--font-ui);
+}
+
+.row-chevron {
+    color: var(--muted2);
+    font-size: 12px;
+}
+
+.table-empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 46px 0;
+    color: var(--muted2);
+    text-align: center;
+}
+
+.table-empty-state i {
+    font-size: 26px;
+    opacity: .5;
+}
+
+.table-empty-state p {
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .data-section {
+        padding: 22px 16px;
+        border-radius: 22px;
+    }
+
+    .ds-title-group { gap: 11px; }
+    .ds-title { font-size: 16px; }
+
+    /* Table scrolls sideways inside its wrapper; keep the page itself fixed */
+    .table-wrapper {
+        margin: 0 -16px;
+        padding: 0 16px;
+    }
+}
+
+
+/*=========================================================
+  UPCOMING — QUICK FEATURES
+  The PHP uses <section class="drive-section">; .pulse-section
+  is kept as an alias so either class name works.
+=========================================================*/
+
+.pulse-section,
+.drive-section {
+    margin-top: 40px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 16px;
+}
+
+.section-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -.01em;
+}
+
+.section-header p {
+    margin-top: 5px;
+    color: var(--muted2);
+    font-size: 12.5px;
+}
+
+.coming-soon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 18px;
+}
+
+.coming-soon-card {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.coming-soon-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--brand-gradient);
+    opacity: .9;
+}
+
+.coming-soon-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--brand-line);
+    box-shadow: var(--shadow-hover);
+}
+
+.coming-soon-icon {
+    position: relative;
+    z-index: 1;
+
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    background: var(--card);
+    border: 1px solid var(--brand-line);
+    color: var(--brand-orange);
+    font-size: 19px;
+
+    box-shadow: 0 8px 18px rgba(232,124,18,.16);
+}
+
+.coming-soon-content {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+}
+
+.coming-soon-card h3 {
+    color: var(--text);
+    font-size: 15.5px;
+    font-weight: 700;
+}
+
+.coming-soon-card span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 100px;
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-line);
+    color: #C25A00;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.coming-soon-card span::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--brand-orange);
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .pulse-section,
+    .drive-section { margin-top: 30px; }
+
+    .section-header { margin-bottom: 18px; }
+    .section-header h2 { font-size: 18px; }
+}
+
+@media (max-width: 480px) {
+    .coming-soon-card {
+        flex-direction: row;
+        align-items: center;
+        padding: 18px;
+        gap: 16px;
+        border-radius: 18px;
+    }
+    .coming-soon-card:hover { transform: none; }
+    .coming-soon-content { gap: 7px; }
+}
+
+
+/*=========================================================
+  EFFICIENCY SCORE — EMPTY STATE
+  Scoped to the hero's dark card (light text on dark surface).
+=========================================================*/
+
+#efficiencyBody { display: block; }
+.ac-empty-state { display: none; }
+
+.analytics-card--efficiency.is-empty #efficiencyBody { display: none; }
+.analytics-card--efficiency.is-empty .ac-empty-state { display: block; }
+
+.ac-empty-msg {
+    font-size: 13px;
+    color: rgba(255,255,255,.8);
+    line-height: 1.5;
+}
+
+.ac-empty-sub {
+    font-size: 11.5px;
+    color: rgba(255,255,255,.45);
+    margin-top: 6px;
+}
+
+
+/*=========================================================
+  REFUEL DETAILS MODAL
+=========================================================*/
+
+.refuel-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15,23,42,.42);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.refuel-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.refuel-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: 100%;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    transform: translateY(12px);
+    transition: transform .2s ease;
+    box-shadow: var(--shadow-deep);
+}
+
+.refuel-modal-content::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 4px;
+    background: var(--brand-gradient);
+}
+
+.refuel-modal.active .refuel-modal-content {
+    transform: translateY(0);
+}
+
+.refuel-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.refuel-modal-close:hover {
+    background: var(--brand-red);
+    border-color: var(--brand-red);
+    color: #fff;
+}
+
+.refuel-modal-content h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 22px;
+    padding-right: 40px;
+}
+
+.refuel-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.refuel-modal-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.refuel-modal-item span {
+    font-size: 11.5px;
+    color: var(--muted2);
+}
+
+.refuel-modal-item strong {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--text);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.refuel-modal-station {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.refuel-modal-station-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.refuel-modal-station-row > div {
+    min-width: 0;
+}
+
+.refuel-modal-station-row i {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--card2);
+    color: var(--muted2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.refuel-modal-station-row span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted2);
+    margin-bottom: 2px;
+}
+
+.refuel-modal-station-row strong {
+    font-size: 13.5px;
+    color: var(--text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .refuel-modal { padding: 16px; align-items: flex-end; }
+    .refuel-modal-content {
+        padding: 26px 22px;
+        border-radius: 22px;
+    }
+    .refuel-modal-grid { gap: 14px; }
+}
+
+
+/*=========================================================
+  MILEAGE INTELLIGENCE
+=========================================================*/
+
+.mileage-impact-section {
+    position: relative;
+    margin-bottom: 24px;
+    padding: 28px 30px;
+    background: var(--glow-red), var(--card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.mileage-impact-section::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--brand-gradient);
+    opacity: .85;
+}
+
+.mileage-impact-header {
+    margin-bottom: 18px;
+}
+
+.mileage-impact-header .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 5px 12px;
+    border: 1px solid var(--brand-line);
+    border-radius: 100px;
+    background: var(--brand-soft);
+    color: #C25A00;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.mileage-impact-header .section-eyebrow::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--brand-orange);
+}
+
+.mileage-impact-header h2 {
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+}
+
+.mileage-impact-header p {
+    max-width: 620px;
+    margin: 0;
+    color: var(--muted2);
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.mileage-impact-summary {
+    position: relative;
+    margin: 0 0 18px;
+    padding: 13px 18px 13px 22px;
+    border: 1px solid rgba(253, 45, 45, .16);
+    border-radius: 14px;
+    background: linear-gradient(90deg, #FFF1F0, #FFF7EE);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow: hidden;
+}
+
+.mileage-impact-summary:empty {
+    display: none;
+}
+
+.mileage-impact-summary::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--brand-gradient-rev);
+}
+
+.mileage-impact-summary strong {
+    font-weight: 800;
+}
+
+.mileage-impact-summary strong:first-of-type {
+    color: #D92D20;
+}
+
+.mileage-impact-summary strong:last-of-type {
+    color: #C25A00;
+}
+
+.mileage-impact-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    -webkit-overflow-scrolling: touch;
+}
+
+.mileage-impact-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.mileage-impact-table thead th {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--muted2);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.mileage-impact-table thead th:first-child {
+    text-align: left;
+}
+
+.mileage-impact-table thead th:last-child {
+    color: #D92D20;
+}
+
+.mileage-impact-table tbody td {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.mileage-impact-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.mileage-impact-table tbody tr {
+    transition: background-color .15s ease;
+}
+
+.mileage-impact-table tbody tr:hover {
+    background: var(--card2);
+}
+
+.mileage-impact-table tbody td:first-child {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    text-align: left;
+}
+
+.mileage-impact-table tbody td:nth-child(2) {
+    color: var(--muted);
+}
+
+.mileage-impact-table tbody td:nth-child(4) {
+    color: #C25A00;
+    font-weight: 700;
+}
+
+.mileage-impact-table tbody td:nth-child(5) {
+    background: rgba(253, 45, 45, .045);
+    color: #D92D20;
+    font-weight: 800;
+}
+
+@media (max-width: 768px) {
+    .mileage-impact-section {
+        padding: 22px 18px;
+        border-radius: 22px;
+    }
+
+    .mileage-impact-header h2 {
+        font-size: 18px;
+    }
+
+    .mileage-impact-table thead th,
+    .mileage-impact-table tbody td {
+        padding: 12px 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mileage-impact-section {
+        padding: 20px 14px;
+    }
+
+    .mileage-impact-summary {
+        padding: 12px 14px 12px 18px;
+        font-size: 12.5px;
+    }
+
+    .mileage-impact-table tbody td {
+        font-size: 12px;
+    }
+}
+
+
+/*=========================================================
+  ACCESSIBILITY
+=========================================================*/
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .btn-primary:hover,
+    .analytics-card--accent:hover,
+    .coming-soon-card:hover,
+    .analytics-card--last-refuel:not(.is-empty):hover {
+        transform: none;
+    }
+}

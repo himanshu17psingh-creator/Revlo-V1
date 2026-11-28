@@ -1,0 +1,43 @@
+# important for git/github
+# #################
+# ========================
+# Ignore user uploads
+# ========================
+uploads/
+uploads/**
+
+# Ignore zip files
+*.zip
+
+# ========================
+# Ignore environment files
+# ========================
+.env
+
+# ========================
+# Ignore OS / editor junk
+# ========================
+.DS_Store
+Thumbs.db
+
+# ========================
+# PWA build artifacts (keep source if needed)
+# ========================
+pwa/dist/
+pwa/node_modules/
+
+# ========================
+# Android signing / private keys
+# ========================
+upload-keystore.jks
+*.jks
+
+# ========================
+# Local configuration / secrets
+# ========================
+config.php
+# for the vendoe 
+/vendor/
+
+# for the razorpay
+/dashbord/asset/api/helpers/razorpay_config.php

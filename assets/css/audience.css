@@ -1,0 +1,452 @@
+/*==========================================================
+    REVLO - AUDIENCE SECTION (tabbed: Owners / Fleets)
+    Reads the :root tokens from hero.css (--ink, --primary, ...)
+    and falls back to safe values if any are missing, so it never
+    needs its own :root block. All classes use the "aud-" prefix.
+==========================================================*/
+
+/*=========================================
+    TOKENS (scoped to the section)
+=========================================*/
+
+.aud{
+    --aud-ink: var(--ink, #0B1B33);
+    --aud-soft: var(--ink-soft, #52627A);
+    --aud-line: var(--ink-faint, rgba(15,35,65,.10));
+    --aud-primary: var(--primary, #2563EB);
+    --aud-primary-dark: var(--primary-dark, #1D4ED8);
+    --aud-wash: var(--primary-wash, #EAF1FF);
+    --aud-success: var(--success, #1F9D6D);
+    --aud-success-wash: var(--success-wash, rgba(31,157,109,.14));
+    --aud-card: var(--paper-solid, #FFFFFF);
+    --aud-font: var(--font-body, "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+    --aud-ease: var(--ease, cubic-bezier(.22,.61,.36,1));
+}
+
+/*=========================================
+    SECTION SHELL
+=========================================*/
+
+.aud{
+    position: relative;
+    overflow: hidden;
+    padding: 6.5rem 0;
+    font-family: var(--aud-font);
+    color: var(--aud-ink);
+    background:
+        radial-gradient(700px 420px at 12% 0%, rgba(37,99,235,.075), transparent 62%),
+        radial-gradient(650px 420px at 90% 100%, rgba(96,165,250,.055), transparent 62%),
+        #F4F8FF;
+}
+
+.aud-wrap{
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/*=========================================
+    HEADER
+=========================================*/
+
+.aud-head{
+    max-width: 640px;
+    margin: 0 auto 2.4rem;
+    text-align: center;
+}
+
+.aud-title{
+    font-family: var(--font-display, var(--aud-font));
+    font-weight: 800;
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    color: var(--aud-ink);
+    margin: 0 0 .9rem;
+}
+
+.aud-lede{
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: var(--aud-soft);
+    margin: 0;
+}
+
+/*=========================================
+    TABS
+=========================================*/
+
+.aud-tabs{
+    display: flex;
+    gap: .35rem;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto 2rem;
+    padding: .35rem;
+    background: var(--aud-card);
+    border: 1px solid var(--aud-line);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px -18px rgba(15,35,65,.18);
+}
+
+/* display:flex above would override the hidden attribute */
+.aud-tabs[hidden]{
+    display: none;
+}
+
+.aud-tab{
+    appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--aud-font);
+    font-size: .92rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--aud-soft);
+    padding: .8rem 1.5rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: color .2s var(--aud-ease), background .2s var(--aud-ease), box-shadow .2s var(--aud-ease);
+}
+
+.aud-tab:hover{
+    color: var(--aud-ink);
+}
+
+.aud-tab[aria-selected="true"]{
+    color: #fff;
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.2),
+        0 8px 20px -8px rgba(37,99,235,.55);
+}
+
+.aud-tab:focus-visible,
+.aud-btn:focus-visible,
+.aud-panel:focus-visible{
+    outline: 2px solid var(--aud-primary);
+    outline-offset: 3px;
+}
+
+/*=========================================
+    PANELS
+=========================================*/
+
+.aud-panel{
+    background: var(--aud-card);
+    border: 1px solid var(--aud-line);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow:
+        0 24px 60px -28px rgba(15,35,65,.16),
+        0 1px 0 rgba(255,255,255,.8) inset;
+}
+
+.aud-panel[hidden]{
+    display: none;
+}
+
+/* Without JavaScript every panel shows, so give them space */
+.aud:not(.aud-js) .aud-panel + .aud-panel{
+    margin-top: 1.5rem;
+}
+
+.aud-js .aud-panel.is-active{
+    animation: aud-in .35s var(--aud-ease);
+}
+
+@keyframes aud-in{
+    from{ opacity: 0; transform: translateY(8px); }
+    to{ opacity: 1; transform: none; }
+}
+
+/*=========================================
+    PANEL - MAIN (copy + image)
+=========================================*/
+
+.aud-main{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 3rem;
+    align-items: center;
+    padding: 2.8rem;
+}
+
+.aud-panel-title{
+    font-family: var(--aud-font);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    color: var(--aud-ink);
+    margin: 0 0 .9rem;
+}
+
+.aud-panel-lede{
+    max-width: 30rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--aud-soft);
+    margin: 0 0 1.8rem;
+}
+
+.aud-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    font-family: var(--aud-font);
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    text-decoration: none;
+    padding: .9rem 1.5rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.18),
+        0 10px 26px rgba(37,99,235,.28),
+        0 2px 6px rgba(29,78,216,.2);
+    transition: transform .2s var(--aud-ease), box-shadow .2s var(--aud-ease), background .2s var(--aud-ease);
+}
+
+.aud-btn i{
+    font-size: .8rem;
+    transition: transform .2s var(--aud-ease);
+}
+
+.aud-btn:hover{
+    color: #fff;
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.22),
+        0 14px 30px rgba(37,99,235,.36),
+        0 4px 10px rgba(29,78,216,.26);
+}
+
+.aud-btn:hover i{
+    transform: translateX(3px);
+}
+
+/* --- image ---
+   Uses a real <img> so the picture keeps its own proportions.
+   No fixed aspect-ratio and no cover cropping. */
+
+.aud-media{
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #DCE8FF 0%, #B9D0FA 100%);
+    border: 1px solid var(--aud-line);
+    box-shadow: 0 24px 50px -26px rgba(15,35,65,.35);
+}
+
+.aud-media img{
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/*=========================================
+    PILLARS - Drive / Care / Garage
+=========================================*/
+
+.aud-pillars{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--aud-line);
+    background: linear-gradient(180deg, rgba(244,248,255,.75) 0%, rgba(244,248,255,0) 100%);
+}
+
+.aud-pillar{
+    padding: 1.9rem 2rem 2.1rem;
+}
+
+.aud-pillar:first-child{
+    padding-left: 2.8rem;
+}
+
+.aud-pillar:last-child{
+    padding-right: 2.8rem;
+}
+
+.aud-pillar + .aud-pillar{
+    border-left: 1px solid var(--aud-line);
+}
+
+.aud-pillar-head{
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: 1.15rem;
+}
+
+.aud-pillar-icon{
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--aud-wash);
+    color: var(--aud-primary);
+    font-size: 1.05rem;
+}
+
+.aud-pillar-title{
+    font-family: var(--aud-font);
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+    color: var(--aud-ink);
+    margin: 0;
+}
+
+.aud-pillar-sub{
+    font-size: .78rem;
+    line-height: 1.3;
+    color: var(--aud-soft);
+    margin: .15rem 0 0;
+}
+
+/*=========================================
+    BULLET LIST
+=========================================*/
+
+.aud-list{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: .75rem;
+}
+
+.aud-list li{
+    position: relative;
+    padding-left: 1.75rem;
+    font-size: .9rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--aud-ink);
+}
+
+/* circle */
+.aud-list li::before{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .12rem;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--aud-success-wash);
+}
+
+/* tick */
+.aud-list li::after{
+    content: "";
+    position: absolute;
+    left: 6.5px;
+    top: calc(.12rem + 3.5px);
+    width: 4px;
+    height: 8px;
+    border: solid var(--aud-success);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/*=========================================
+    RESPONSIVE
+=========================================*/
+
+@media (max-width: 960px){
+
+    .aud-main{
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        padding: 2.2rem;
+    }
+
+    .aud-pillars{
+        grid-template-columns: 1fr;
+    }
+
+    .aud-pillar,
+    .aud-pillar:first-child,
+    .aud-pillar:last-child{
+        padding: 1.6rem 2.2rem;
+    }
+
+    .aud-pillar + .aud-pillar{
+        border-left: 0;
+        border-top: 1px solid var(--aud-line);
+    }
+
+}
+
+@media (max-width: 640px){
+
+    .aud{
+        padding: 4rem 0;
+    }
+
+    .aud-wrap{
+        padding: 0 1.25rem;
+    }
+
+    .aud-tabs{
+        width: 100%;
+    }
+
+    .aud-tab{
+        flex: 1;
+        padding: .75rem .4rem;
+        font-size: .85rem;
+    }
+
+    .aud-main{
+        padding: 1.6rem 1.4rem;
+    }
+
+    .aud-btn{
+        width: 100%;
+        justify-content: center;
+    }
+
+    .aud-pillar,
+    .aud-pillar:first-child,
+    .aud-pillar:last-child{
+        padding: 1.4rem 1.4rem;
+    }
+
+}
+
+/*=========================================
+    REDUCED MOTION
+=========================================*/
+
+@media (prefers-reduced-motion: reduce){
+
+    .aud-js .aud-panel.is-active{
+        animation: none;
+    }
+
+    .aud-tab,
+    .aud-btn,
+    .aud-btn i{
+        transition: none !important;
+    }
+
+    .aud-btn:hover{
+        transform: none;
+    }
+
+}

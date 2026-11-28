@@ -1,0 +1,491 @@
+/*==========================================================
+    WHY REVLO — comparison table
+    Replaces the whole of assets/css/why.css.
+    All classes are prefixed wr- so nothing else on the
+    site is touched. Uses --ink / --ink-soft / --paper and
+    the font variables from style.css when present, and
+    falls back to fixed values when they are not.
+==========================================================*/
+
+.why-revlo {
+    --wr-ink: var(--ink, #0b1220);
+    --wr-ink-soft: var(--ink-soft, rgba(15, 35, 64, .72));
+    --wr-muted: #556579;
+    --wr-paper: var(--paper, #f8fbff);
+    --wr-blue: #2563eb;
+    --wr-blue-deep: #1746b5;
+    --wr-line: rgba(15, 35, 64, .10);
+    --wr-display: var(--font-display, "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --wr-body: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --wr-ease: cubic-bezier(.16, 1, .3, 1);
+
+    position: relative;
+    padding: clamp(4rem, 8vw, 7rem) 0;
+    background: var(--wr-paper);
+    color: var(--wr-ink);
+}
+
+.why-revlo,
+.why-revlo *,
+.why-revlo *::before,
+.why-revlo *::after {
+    box-sizing: border-box;
+}
+
+.why-revlo .wr-wrap {
+    width: min(100% - 2rem, 1240px);
+    margin-inline: auto;
+}
+
+/* Visually hidden, still read by screen readers */
+.why-revlo .wr-sr,
+.why-revlo .wr-cell-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/*=========================================
+    HEADER
+=========================================*/
+
+.why-revlo .wr-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+}
+
+.why-revlo .wr-title {
+    margin: 0 0 1rem;
+    font-family: var(--wr-display);
+    font-size: clamp(2.4rem, 5.2vw, 4rem);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -.02em;
+    color: var(--wr-ink);
+}
+
+.why-revlo .wr-lede {
+    max-width: 52ch;
+    margin: 0;
+    font-family: var(--wr-body);
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: var(--wr-ink-soft);
+}
+
+/*=========================================
+    FILTER CHIPS (only shown when JS runs)
+=========================================*/
+
+.why-revlo .wr-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.why-revlo .wr-filters[hidden] {
+    display: none;
+}
+
+.why-revlo .wr-chip {
+    min-height: 44px;
+    padding: .6rem 1.1rem;
+    border: 1px solid rgba(37, 99, 235, .22);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--wr-ink-soft);
+    font-family: var(--wr-body);
+    font-size: .88rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.why-revlo .wr-chip:hover {
+    border-color: var(--wr-blue);
+    color: var(--wr-blue-deep);
+}
+
+.why-revlo .wr-chip[aria-pressed="true"] {
+    border-color: var(--wr-blue-deep);
+    background: var(--wr-blue-deep);
+    color: #fff;
+}
+
+.why-revlo .wr-chip:focus-visible,
+.why-revlo .wr-btn:focus-visible,
+.why-revlo .wr-link:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .55);
+    outline-offset: 3px;
+}
+
+/*=========================================
+    TABLE
+    One continuous blue column runs behind
+    every "With Revlo" cell.
+=========================================*/
+
+.why-revlo .wr-table {
+    --wr-rail: 200px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(37, 99, 235, .16);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(11, 18, 32, .07);
+}
+
+.why-revlo .wr-table::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: calc((100% - var(--wr-rail)) / 2);
+    background: linear-gradient(170deg, var(--wr-blue) 0%, var(--wr-blue-deep) 100%);
+    transform-origin: top;
+}
+
+.why-revlo .wr-colheads,
+.why-revlo .wr-group {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--wr-rail) minmax(0, 1fr);
+}
+
+.why-revlo .wr-colheads {
+    grid-template-columns: var(--wr-rail) minmax(0, 1fr) minmax(0, 1fr);
+    padding-block: 1rem;
+    font-family: var(--wr-body);
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.why-revlo .wr-colhead {
+    padding-inline: 1.75rem;
+    color: var(--wr-muted);
+}
+
+.why-revlo .wr-colhead--with {
+    color: #fff;
+}
+
+.why-revlo .wr-group {
+    border-top: 1px solid var(--wr-line);
+}
+
+.why-revlo .wr-group[hidden] {
+    display: none;
+}
+
+/*---------- group label (left rail) ----------*/
+
+.why-revlo .wr-group-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    column-gap: .75rem;
+    padding: 1.75rem 1.25rem 1.75rem 1.75rem;
+}
+
+.why-revlo .wr-group-icon {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, .09);
+    color: var(--wr-blue-deep);
+    font-size: 1rem;
+}
+
+.why-revlo .wr-group-title {
+    margin: 0;
+    font-family: var(--wr-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--wr-ink);
+}
+
+.why-revlo .wr-group-note {
+    margin: .15rem 0 0;
+    font-family: var(--wr-body);
+    font-size: .84rem;
+    line-height: 1.4;
+    color: var(--wr-muted);
+}
+
+/*---------- rows and cells ----------*/
+
+.why-revlo .wr-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.why-revlo .wr-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.why-revlo .wr-row + .wr-row .wr-cell--without {
+    border-top: 1px solid var(--wr-line);
+}
+
+.why-revlo .wr-row + .wr-row .wr-cell--with {
+    border-top: 1px solid rgba(255, 255, 255, .18);
+}
+
+.why-revlo .wr-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: .8rem;
+    padding: 1.6rem 1.75rem;
+}
+
+.why-revlo .wr-cell i {
+    flex: none;
+    margin-top: .22em;
+    font-size: 1.05rem;
+}
+
+.why-revlo .wr-text {
+    margin: 0;
+    max-width: 34ch;
+    font-family: var(--wr-body);
+    font-size: 1.04rem;
+    line-height: 1.55;
+}
+
+.why-revlo .wr-cell--without .wr-text {
+    color: var(--wr-muted);
+}
+
+.why-revlo .wr-cell--without i {
+    color: #94a3b8;
+}
+
+.why-revlo .wr-cell--with .wr-text {
+    color: #fff;
+    font-weight: 600;
+}
+
+.why-revlo .wr-cell--with i {
+    color: #bfdbfe;
+}
+
+/*=========================================
+    FOOTER LINE
+=========================================*/
+
+.why-revlo .wr-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .9rem 1.5rem;
+    margin-top: 2rem;
+}
+
+.why-revlo .wr-foot-text {
+    margin: 0;
+    font-family: var(--wr-display);
+    font-size: 1.25rem;
+    color: var(--wr-ink);
+}
+
+.why-revlo .wr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: .8rem 1.4rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6 0%, var(--wr-blue) 55%, var(--wr-blue-deep) 100%);
+    color: #fff;
+    font-family: var(--wr-body);
+    font-size: .92rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .24);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.why-revlo .wr-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(37, 99, 235, .32);
+}
+
+.why-revlo .wr-link {
+    color: var(--wr-blue-deep);
+    font-family: var(--wr-body);
+    font-size: .92rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/*=========================================
+    ONE ENTRANCE (only when why.js is running)
+    The blue column draws down once, then the
+    "With Revlo" answers appear row by row.
+=========================================*/
+
+.why-revlo.wr-js .wr-table::before {
+    transform: scaleY(0);
+    transition: transform .8s var(--wr-ease);
+}
+
+.why-revlo.wr-js .wr-table.is-in::before {
+    transform: none;
+}
+
+.why-revlo.wr-js .wr-cell--with > * {
+    opacity: 0;
+    transition: opacity .5s ease calc(.45s + var(--i, 0) * .09s);
+}
+
+.why-revlo.wr-js .wr-table.is-in .wr-cell--with > * {
+    opacity: 1;
+}
+
+/*=========================================
+    TABLET
+=========================================*/
+
+@media (max-width: 991px) {
+    .why-revlo .wr-table {
+        --wr-rail: 160px;
+    }
+
+    .why-revlo .wr-group-head {
+        padding-left: 1.25rem;
+        padding-right: .75rem;
+    }
+
+    .why-revlo .wr-colhead,
+    .why-revlo .wr-cell {
+        padding-inline: 1.25rem;
+    }
+}
+
+/*=========================================
+    MOBILE — each row becomes a before/after pair
+=========================================*/
+
+@media (max-width: 759px) {
+    .why-revlo .wr-table {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .why-revlo .wr-table::before,
+    .why-revlo .wr-colheads {
+        display: none;
+    }
+
+    .why-revlo .wr-group {
+        grid-template-columns: 1fr;
+        margin-bottom: 1.5rem;
+        border-top: 0;
+    }
+
+    .why-revlo .wr-group-head {
+        padding: 0 0 .85rem;
+    }
+
+    .why-revlo .wr-rows {
+        display: grid;
+        gap: .9rem;
+    }
+
+    .why-revlo .wr-row {
+        grid-template-columns: 1fr;
+        overflow: hidden;
+        border: 1px solid rgba(37, 99, 235, .16);
+        border-radius: 16px;
+        background: #fff;
+    }
+
+    .why-revlo .wr-row + .wr-row .wr-cell--without,
+    .why-revlo .wr-row + .wr-row .wr-cell--with {
+        border-top: 0;
+    }
+
+    .why-revlo .wr-cell {
+        padding: 1.1rem 1.15rem;
+    }
+
+    .why-revlo .wr-cell--with {
+        background: linear-gradient(170deg, var(--wr-blue) 0%, var(--wr-blue-deep) 100%);
+    }
+
+    .why-revlo .wr-text {
+        max-width: none;
+        font-size: 1rem;
+    }
+
+    /* the label becomes visible so each block says what it is */
+    .why-revlo .wr-cell-label {
+        position: static;
+        display: block;
+        width: auto;
+        height: auto;
+        margin: 0 0 .2rem;
+        overflow: visible;
+        clip: auto;
+        clip-path: none;
+        white-space: normal;
+        font-size: .78rem;
+        font-weight: 700;
+        opacity: .8;
+    }
+
+     .why-revlo .wr-cell--with .wr-cell-label {
+        opacity: 1;
+    }
+
+    .why-revlo.wr-js .wr-cell--with > * {
+        opacity: 1;
+        transition: none;
+    }
+
+    .why-revlo .wr-foot-text {
+        flex-basis: 100%;
+    }
+}
+
+/*=========================================
+    REDUCED MOTION
+=========================================*/
+
+@media (prefers-reduced-motion: reduce) {
+    .why-revlo .wr-chip,
+    .why-revlo .wr-btn {
+        transition: none;
+    }
+
+    .why-revlo.wr-js .wr-table::before,
+    .why-revlo.wr-js .wr-cell--with > * {
+        transform: none;
+        opacity: 1;
+        transition: none;
+    }
+}

@@ -1,0 +1,716 @@
+/*
+==========================================================
+REVLO — HERO.CSS  (carousel · split layout · Dark Navy, Black, White)
+Replaces the whole of assets/css/hero.css.
+
+LAYOUT
+- Text sits in a dark column on the left.
+- The 16:9 image sits whole on the right in a framed card.
+  Never cropped, never darkened, never covered by text.
+- At 900px wide or less the text goes first, image underneath.
+
+No change needed in hero.js or the HTML.
+
+State classes set by hero.js on <section class="hero">:
+  .is-paused  autoplay paused
+  .is-static  autoplay off (reduced motion)
+
+QUICK TWEAKS (section 02):
+  --hero-max, --hero-gap, --hero-text-col, --hero-media-col
+==========================================================
+*/
+
+/* ==========================================================
+   01. REVLO TOKENS  (other css files read --revlo-*)
+========================================================== */
+
+:root {
+    /* --- Brand: dark navy, black, white --- */
+    --revlo-black: #050608;
+    --revlo-bg: #060b18;              /* hero base: near-black navy */
+    --revlo-bg-2: #0b1530;
+    --revlo-navy: #0b1f4a;            /* brand dark navy */
+    --revlo-navy-deep: #081533;
+    --revlo-navy-light: #1c3a7a;
+    --revlo-tint: #c9d6f2;            /* pale navy tint, for text on dark */
+
+    /* Accent names kept so other files follow the rebrand.
+       On light sections these resolve to navy (readable on white). */
+    --revlo-accent: #0b1f4a;
+    --revlo-accent-2: #1c3a7a;
+    --revlo-accent-deep: #081533;
+    --revlo-accent-ink: #0b1f4a;      /* text ON white buttons */
+    --revlo-accent-glow: rgba(255, 255, 255, .18);
+    --revlo-brand-gradient: linear-gradient(135deg, #ffffff 0%, #c9d6f2 100%);
+
+    /* --- Ink / paper --- */
+    --revlo-ink: #050608;
+    --revlo-ink-soft: rgba(5, 6, 8, .72);
+    --revlo-ink-muted: rgba(5, 6, 8, .52);
+    --revlo-ink-faint: rgba(11, 31, 74, .08);
+
+    --revlo-paper: #ffffff;
+    --revlo-paper-soft: #f4f6fa;
+
+    --revlo-panel: #060b18;
+    --revlo-panel-2: #0b1530;
+
+    /* --- Legacy names --- */
+    --revlo-blue: #0b1f4a;
+    --revlo-blue-dark: #081533;
+    --revlo-blue-light: #1c3a7a;
+    --revlo-indigo: #081533;
+
+    /* --- Status colours --- */
+    --revlo-success: #16a36a;
+    --revlo-success-soft: rgba(22, 163, 106, .12);
+    --revlo-danger: #ef4444;
+    --revlo-danger-soft: rgba(239, 68, 68, .10);
+
+    --revlo-border: rgba(5, 6, 8, .10);
+    --revlo-white-border: rgba(255, 255, 255, .12);
+
+    --revlo-display: "Space Grotesk", "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --revlo-body: "Inter", "DM Sans", "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --revlo-mono: "JetBrains Mono", "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+    --revlo-ease: cubic-bezier(.4, 0, .2, 1);
+    --revlo-ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ==========================================================
+   02. HERO FRAME
+========================================================== */
+
+.hero {
+    --hero-height: clamp(560px, 78vh, 760px);
+    --hero-fade: 1s;
+    --hero-interval: 6500ms;   /* keep equal to the interval in hero.js */
+
+    --hero-max: 1320px;
+    --hero-gap: clamp(1.5rem, 4vw, 3.5rem);
+    --hero-text-col: 5.2fr;
+    --hero-media-col: 6.8fr;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    color: #ffffff;
+    background: var(--revlo-bg);
+}
+
+@supports (height: 100svh) {
+    .hero {
+        --hero-height: clamp(560px, 78svh, 760px);
+    }
+}
+
+/* Black-to-navy base with soft navy light. Always behind everything */
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(60% 70% at 100% 50%, rgba(28, 58, 122, .30), transparent 65%),
+        radial-gradient(70% 60% at 0% 100%, rgba(11, 31, 74, .70), transparent 65%),
+        radial-gradient(60% 55% at 0% 0%, rgba(255, 255, 255, .05), transparent 60%),
+        linear-gradient(150deg, #050608 0%, #07102a 55%, #0b1f4a 100%);
+}
+
+/* One soft navy glow, bottom-left */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(
+        50% 60% at 0% 100%,
+        rgba(28, 58, 122, .35) 0%,
+        rgba(28, 58, 122, .08) 45%,
+        transparent 72%
+    );
+    pointer-events: none;
+}
+
+.hero-slides {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    display: grid;
+    min-height: var(--hero-height);
+}
+
+/* ==========================================================
+   03. SLIDES + CROSSFADE  (split layout)
+========================================================== */
+
+.hero-slide {
+    position: relative;
+    grid-area: 1 / 1;
+    min-width: 0;
+
+    display: grid;
+    grid-template-columns: minmax(0, var(--hero-text-col)) minmax(0, var(--hero-media-col));
+    align-items: center;
+    align-content: center;
+    column-gap: var(--hero-gap);
+
+    width: min(100% - 2rem, var(--hero-max));
+    margin-inline: auto;
+    padding-block: clamp(3rem, 6vw, 5rem) clamp(6rem, 9vw, 7.5rem);
+
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity var(--hero-fade) var(--revlo-ease),
+        visibility 0s linear var(--hero-fade);
+}
+
+.hero-slide.is-active {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    transition:
+        opacity var(--hero-fade) var(--revlo-ease),
+        visibility 0s;
+}
+
+/* ----------------------------------------------------------
+   IMAGE CARD  (full 16:9 image, no crop, no grading)
+---------------------------------------------------------- */
+
+.hero-media {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 0;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--revlo-bg-2);
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, .6),
+        0 0 60px rgba(28, 58, 122, .25),
+        0 0 0 1px rgba(255, 255, 255, .12);
+}
+
+.hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: none;
+    transform: scale(1.03);
+    will-change: transform;
+    transition: transform 0s linear var(--hero-fade);
+}
+
+.hero-slide.is-active .hero-img {
+    transform: scale(1);
+    transition: transform 9s cubic-bezier(.22, .61, .36, 1);
+}
+
+.hero-media::before,
+.hero-media::after {
+    display: none;
+}
+
+.hero-wash {
+    display: none;
+}
+
+/* Film grain: very light, keeps the dark side from looking flat */
+.hero-grain {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: .06;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+}
+
+.hero-ghost {
+    display: none;
+}
+
+/* ==========================================================
+   04. SLIDE CONTENT  (left column)
+========================================================== */
+
+.hero .hero-slide .hero-inner {
+    position: relative;
+    z-index: 1;
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Short white rule above the headline */
+.hero-inner::before {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin-bottom: 1.6rem;
+    border-radius: 2px;
+    background: var(--revlo-brand-gradient);
+}
+
+.hero-title {
+    max-width: 12em;
+    margin: 0 0 1.25rem;
+    color: #ffffff;
+    font-family: var(--revlo-display);
+    font-size: clamp(2rem, 3.1vw, 3rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+}
+
+.hero-title-line {
+    display: block;
+    width: fit-content;
+    padding-bottom: .08em;
+    color: var(--revlo-tint);   /* fallback */
+}
+
+/* Second line: white fading to pale navy-blue */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .hero-title-line {
+        background: linear-gradient(100deg,
+            #ffffff 0%,
+            #c9d6f2 55%,
+            #8fa8dc 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+    }
+}
+
+.hero-sub {
+    max-width: 38ch;
+    margin: 0 0 2rem;
+    color: rgba(255, 255, 255, .76);
+    font-family: var(--revlo-body);
+    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    font-weight: 400;
+    line-height: 1.55;
+}
+
+.hero-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin: 0;
+}
+
+@keyframes heroRise {
+    from { opacity: 0; transform: translateY(26px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes heroMediaIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.hero-slide.is-active .hero-inner::before { animation: heroRise .9s var(--revlo-ease-out) .15s both; }
+.hero-slide.is-active .hero-title         { animation: heroRise 1s var(--revlo-ease-out) .28s both; }
+.hero-slide.is-active .hero-sub           { animation: heroRise 1s var(--revlo-ease-out) .48s both; }
+.hero-slide.is-active .hero-actions       { animation: heroRise 1s var(--revlo-ease-out) .65s both; }
+.hero-slide.is-active .hero-media         { animation: heroMediaIn 1.1s var(--revlo-ease-out) .2s both; }
+
+/* ==========================================================
+   05. BUTTONS  (scoped to the hero)
+========================================================== */
+
+.hero .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: .82rem 1.4rem;
+    border-radius: 10px;
+    font-family: var(--revlo-body);
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .005em;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+        transform .2s var(--revlo-ease),
+        background .2s var(--revlo-ease),
+        border-color .2s var(--revlo-ease),
+        box-shadow .2s var(--revlo-ease),
+        color .2s var(--revlo-ease),
+        filter .2s var(--revlo-ease);
+}
+
+/* Primary: solid white, navy text. Strongest contrast on the dark hero */
+.hero .btn-primary {
+    background: #ffffff;
+    color: var(--revlo-navy);
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, .35),
+        inset 0 -1px 0 rgba(11, 31, 74, .12);
+}
+
+.hero .btn-primary:hover {
+    transform: translateY(-2px);
+    background: #e8eefb;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .45);
+}
+
+/* Secondary: white hairline ghost */
+.hero .btn-secondary {
+    background: rgba(255, 255, 255, .04);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, .38);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+.hero .btn-secondary:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, .1);
+    border-color: rgba(255, 255, 255, .8);
+}
+
+.hero .btn:active {
+    transform: translateY(0);
+}
+
+.hero .btn:focus-visible {
+    outline: 3px solid rgba(201, 214, 242, .9);
+    outline-offset: 3px;
+}
+
+.hero .wrap {
+    width: min(100% - 2rem, var(--hero-max));
+    margin-inline: auto;
+}
+
+/* ==========================================================
+   06. CONTROLS  (visible once hero.js removes [hidden])
+========================================================== */
+
+.hero-controls {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 3;
+    padding-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+.hero-controls[hidden] {
+    display: none;
+}
+
+.hero-controls-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-top: .6rem;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+/* DOTS WITH PROGRESS */
+
+.hero-dots {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.hero-dot {
+    position: relative;
+    width: 52px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.hero-dot::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .22);
+    transition: background .2s ease;
+}
+
+.hero-dot:hover::before {
+    background: rgba(255, 255, 255, .45);
+}
+
+.hero-dot-fill {
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #c9d6f2, #ffffff);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+@keyframes heroFill {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+.hero-dot.is-active .hero-dot-fill {
+    animation: heroFill var(--hero-interval) linear forwards;
+}
+
+.hero.is-paused .hero-dot.is-active .hero-dot-fill {
+    animation-play-state: paused;
+}
+
+.hero.is-static .hero-dot.is-active .hero-dot-fill {
+    animation: none;
+    transform: scaleX(1);
+}
+
+.hero-dot:focus-visible,
+.hero-ctrl:focus-visible {
+    outline: 3px solid rgba(201, 214, 242, .9);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* COUNTER */
+
+.hero-count {
+    margin: 0;
+    color: rgba(255, 255, 255, .5);
+    font-family: var(--revlo-mono);
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    font-variant-numeric: tabular-nums;
+}
+
+.hero-count [data-hero-current] {
+    color: #ffffff;
+}
+
+/* ARROWS + PAUSE */
+
+.hero-arrows {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-left: auto;
+}
+
+.hero-ctrl {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 50%;
+    background: rgba(5, 6, 8, .45);
+    color: #ffffff;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        color .2s ease,
+        transform .2s ease;
+}
+
+.hero-ctrl:hover {
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .8);
+    color: #ffffff;
+}
+
+.hero-ctrl:active {
+    transform: scale(.94);
+}
+
+.hero-ico-play {
+    display: none;
+}
+
+.hero-pause[aria-pressed="true"] .hero-ico-pause {
+    display: none;
+}
+
+.hero-pause[aria-pressed="true"] .hero-ico-play {
+    display: block;
+}
+
+/* ==========================================================
+   07. RESPONSIVE
+========================================================== */
+
+@media (max-width: 1100px) {
+    .hero {
+        --hero-text-col: 5fr;
+        --hero-media-col: 7fr;
+    }
+
+    .hero-title {
+        font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    }
+}
+
+/* Tablet and below: one column. Text first, image underneath */
+@media (max-width: 900px) {
+    .hero {
+        --hero-height: auto;
+    }
+
+    .hero-slides {
+        min-height: 0;
+    }
+
+    .hero-slide {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2rem;
+        align-content: start;
+        padding-block: 3rem 6.5rem;
+    }
+
+    .hero .hero-slide .hero-inner {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .hero-media {
+        grid-column: 1;
+        grid-row: 2;
+        border-radius: 16px;
+    }
+
+    .hero-title {
+        max-width: 14em;
+        font-size: clamp(2.2rem, 6vw, 3.2rem);
+    }
+
+    .hero-sub {
+        max-width: 44ch;
+    }
+}
+
+@media (max-width: 700px) {
+    .hero-slide {
+        width: min(100% - 1.4rem, 620px);
+        row-gap: 1.75rem;
+        padding-block: 2.5rem 6rem;
+    }
+
+    .hero-inner::before {
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+        font-size: clamp(2.1rem, 9.5vw, 2.9rem);
+        line-height: 1.06;
+        letter-spacing: -.03em;
+    }
+
+    .hero-sub {
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+    }
+
+    .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+        width: min(100%, 420px);
+    }
+
+    .hero .btn {
+        width: 100%;
+    }
+
+    .hero-media {
+        border-radius: 14px;
+    }
+
+    /* phones swipe: keep the dots and the pause button only */
+    .hero-ctrl[data-hero-prev],
+    .hero-ctrl[data-hero-next] {
+        display: none;
+    }
+
+    .hero-controls-inner {
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-slide {
+        width: min(100% - 1rem, 560px);
+    }
+
+    .hero-title {
+        font-size: clamp(2rem, 9.5vw, 2.6rem);
+    }
+
+    .hero-dot {
+        width: 44px;
+    }
+}
+
+/* ==========================================================
+   08. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide,
+    .hero-slide.is-active {
+        transition-duration: .01s;
+    }
+
+    .hero-img,
+    .hero-slide.is-active .hero-img {
+        transform: none;
+        transition: none;
+    }
+
+    .hero-slide.is-active .hero-inner::before,
+    .hero-slide.is-active .hero-title,
+    .hero-slide.is-active .hero-sub,
+    .hero-slide.is-active .hero-actions,
+    .hero-slide.is-active .hero-media {
+        animation: none;
+    }
+
+    .hero-dot.is-active .hero-dot-fill {
+        animation: none;
+        transform: scaleX(1);
+    }
+
+    .hero .btn,
+    .hero-ctrl {
+        transition: none;
+    }
+}

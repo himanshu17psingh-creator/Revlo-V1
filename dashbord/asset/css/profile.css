@@ -1,0 +1,662 @@
+/* ═══════════════════════════════════════════════════════════════
+   REVLO — profile.css
+   LIGHT THEME — production build
+
+   Fully self-contained. No dependency on dashboard.css.
+
+   IDENTITY, NOT A PILLAR:
+   Pulse (red) / Drive (blue) / Care (green) / Garage (yellow) are
+   product colors — Profile sits above all four, so it no longer
+   defaults to one of them (previously blue, which made this page
+   silently read as "Drive's page"). The accent here is neutral
+   slate/graphite. The one place all four pillar colors still
+   appear is the hero card's top bar — a deliberate signature,
+   not a leftover default, since this page is the one place all
+   four products intersect.
+
+   Verified/danger colors are STATUS colors, not brand colors —
+   kept visually distinct from Care's green and Pulse's red so
+   "this is verified" never gets mistaken for "this is a Care page".
+   ═══════════════════════════════════════════════════════════════ */
+
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap");
+
+/* ── TOKENS ── */
+:root {
+  /* Backgrounds — light canvas, same scale as Care's light rebuild */
+  --bg:           #F3F6FA;
+  --bg-card:      #FFFFFF;
+  --bg-card-alt:  #F8FAFC;
+  --bg-raised:    #FFFFFF;
+  --bg-panel:     #F8FAFC;
+  --bg-hover:     #F1F5F9;
+
+  /* Borders */
+  --border:        #EAF0F6;
+  --border-mid:    #DFE6EF;
+  --border-strong: #CDD7E4;
+
+  /* Identity accent — neutral slate/graphite. Default for every
+     interactive element on this page (focus rings, buttons, icons). */
+  --slate:        #334155;
+  --slate-dim:    rgba(51, 65, 85, 0.07);
+  --slate-border: rgba(51, 65, 85, 0.22);
+  --slate-glow:   rgba(51, 65, 85, 0.14);
+
+  /* Pillar colors — used ONLY in the hero card's top signature bar
+     and the optional .card--<pillar> icon modifiers. Never the
+     default accent on this page. */
+  --blue:          #4361EE;
+  --green:         #10B981;
+  --red:           #E63946;
+  --yellow:        #F4B400;
+  --blue-dim:      rgba(67, 97, 238, 0.08);
+  --blue-border:   rgba(67, 97, 238, 0.25);
+  --green-dim:     rgba(16, 185, 129, 0.08);
+  --green-border:  rgba(16, 185, 129, 0.25);
+  --red-dim:       rgba(230, 57, 70, 0.08);
+  --red-border:    rgba(230, 57, 70, 0.22);
+  --yellow-dim:    rgba(244, 180, 0, 0.10);
+  --yellow-border: rgba(244, 180, 0, 0.28);
+
+  /* Status colors — semantically distinct from any pillar */
+  --status-green:      #16A34A;
+  --status-green-dim:  #EFFCF3;
+  --status-green-line: rgba(22, 163, 74, 0.22);
+
+  --status-red:      #DC2626;
+  --status-red-dim:  #FEF2F2;
+  --status-red-line: rgba(220, 38, 38, 0.22);
+
+  /* Text */
+  --text-primary:   #172033;
+  --text-secondary: #59677D;
+  --text-muted:     #8794A8;
+
+  /* Elevation */
+  --shadow-card:
+    0 2px 5px rgba(15, 23, 42, .025),
+    0 10px 28px rgba(15, 23, 42, .045);
+  --shadow-slate: 0 10px 22px rgba(51, 65, 85, 0.20);
+
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+
+  --sidebar-width: 290px;
+  --topbar-h:  60px;
+
+  --font-ui:   'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --transition: 0.2s cubic-bezier(.2,.8,.2,1);
+}
+
+/* ══════════════════════════════════════════
+   SIDEBAR TOKEN FALLBACKS
+   sidebar.php/sidebar.css is a single shared file included on every
+   page. It reads these variables for its own background, spacing,
+   and shadows but never defines them itself — each page's own CSS
+   is expected to supply them. This page's tokens above (--border,
+   --text-primary, etc.) don't share names with what sidebar.css
+   expects, so without this block the sidebar renders with no
+   background and default browser text sizing — which is exactly
+   the "washed out" look seen on the light rebuild. Values below
+   match the same fallback block already added to service-form.css
+   for the Care™ page, for consistency across the app.
+══════════════════════════════════════════ */
+:root {
+  --z-sidebar:  1000;
+  --z-dropdown: 1100;
+
+  --bg-sidebar: linear-gradient(180deg, #0A274A 0%, #09213E 55%, #081F39 100%);
+  --text-on-dark: #FFFFFF;
+
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-7: 28px;
+
+  --transition-fast: 150ms;
+  --ease-standard: cubic-bezier(.2,.8,.2,1);
+
+  --success: #22C55E;
+
+  --text-xs: 9px;
+  --text-sm: 11px;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --revlo-blue:       #2563EB;
+  --revlo-blue-light: #60A5FA;
+  --revlo-blue-soft:  #EEF5FF;
+
+  --border-light: var(--border);
+
+  --shadow-xl: 0 18px 50px rgba(15, 23, 42, .13);
+
+  --bg-surface-hover: var(--bg-hover);
+  --bg-surface-soft:  var(--bg-panel);
+  --text-tertiary:    var(--text-muted);
+
+  --overlay-dark: rgba(6, 20, 38, .48);
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 15px; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { cursor: pointer; border: none; background: none; font-family: var(--font-ui); }
+input, select, textarea { font-family: var(--font-ui); }
+
+.hidden { display: none !important; }
+
+/* ── SHELL ── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-area {
+  flex: 1;
+   min-width: 0;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.content-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 28px 48px;
+}
+
+/* ══════════════════════════════════════════
+   PAGE WRAPPER
+══════════════════════════════════════════ */
+.profile-page {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ══════════════════════════════════════════
+   PROFILE HERO CARD
+══════════════════════════════════════════ */
+.profile-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+/* Signature top bar — the one place all four pillar colors meet,
+   since this is the one page that belongs to all four products. */
+.profile-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--red), var(--blue), var(--green), var(--yellow));
+}
+
+/* Ambient glow — neutral, not tinted toward any pillar */
+.profile-card::after {
+  content: "";
+  position: absolute;
+  top: -60px; left: -60px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(51, 65, 85, 0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Avatar ── */
+.avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.avatar-wrap {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  box-shadow: 0 0 0 4px var(--slate-dim);
+  background: var(--bg-panel);
+  flex-shrink: 0;
+}
+
+.avatar-wrap img,
+#avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--slate-dim);
+  border: 1px solid var(--slate-border);
+  border-radius: var(--radius-sm);
+  color: var(--slate);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.avatar-btn:hover {
+  background: rgba(51, 65, 85, 0.14);
+  border-color: rgba(51, 65, 85, 0.4);
+}
+
+.avatar-btn i { font-size: 10px; }
+
+/* ── Profile info ── */
+.profile-info {
+  min-width: 0;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.profile-info h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+  margin-bottom: 4px;
+}
+
+.profile-info .subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.profile-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.meta-chip i { color: var(--slate); font-size: 11px; }
+
+/* Status, not brand — deliberately not Care's green */
+.meta-chip.verified {
+  background: var(--status-green-dim);
+  border-color: var(--status-green-line);
+  color: var(--status-green);
+}
+.meta-chip.verified i { color: var(--status-green); }
+
+/* ══════════════════════════════════════════
+   SECTION CARDS
+══════════════════════════════════════════ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-xl);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  top: -50px; right: -50px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(51, 65, 85, 0.035) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+
+.card h3 i {
+  width: 30px;
+  height: 30px;
+  background: var(--slate-dim);
+  border: 1px solid var(--slate-border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--slate);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Optional pillar-tinted icon variants — apply e.g. class="card card--green"
+   to a <section class="card"> only if that section is actually about a
+   specific pillar (e.g. a future "linked vehicles" block). Default stays
+   neutral slate. */
+.card--red    h3 i { background: var(--red-dim);    border-color: var(--red-border);    color: var(--red); }
+.card--blue   h3 i { background: var(--blue-dim);   border-color: var(--blue-border);   color: var(--blue); }
+.card--green  h3 i { background: var(--green-dim);  border-color: var(--green-border);  color: var(--green); }
+.card--yellow h3 i { background: var(--yellow-dim); border-color: var(--yellow-border); color: var(--yellow); }
+
+/* ══════════════════════════════════════════
+   FORM GRID
+══════════════════════════════════════════ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field.full { grid-column: 1 / -1; }
+
+.field label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field label i { color: var(--slate); font-size: 11px; }
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg-panel);
+  border: 1.5px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.field input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--slate-border);
+  box-shadow: 0 0 0 4px var(--slate-glow);
+  background: #fff;
+}
+
+.field input[readonly],
+.field input[disabled] {
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.field select {
+  appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(51,65,85,0.55)' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.field select option { background: #fff; }
+
+.field small {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.field small i { color: var(--slate); font-size: 10px; }
+
+/* ══════════════════════════════════════════
+   CARD ACTIONS
+══════════════════════════════════════════ */
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  background: var(--slate);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: filter var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.save-btn:hover {
+  filter: brightness(1.15);
+  box-shadow: var(--shadow-slate);
+  transform: translateY(-1px);
+}
+
+.save-btn:active {
+  transform: translateY(0);
+  filter: brightness(0.95);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: transparent;
+  border: 1.5px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* ══════════════════════════════════════════
+   DANGER ZONE — status red, not Pulse red
+══════════════════════════════════════════ */
+.card.danger-card { border-color: var(--status-red-line); }
+
+.card.danger-card h3 i {
+  background: var(--status-red-dim);
+  border-color: var(--status-red-line);
+  color: var(--status-red);
+}
+
+.danger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.danger-text p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.danger-text small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--status-red-dim);
+  border: 1.5px solid var(--status-red-line);
+  border-radius: var(--radius-sm);
+  color: var(--status-red);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-danger:hover {
+  background: #FEE2E2;
+  border-color: rgba(220, 38, 38, 0.4);
+}
+
+/* ══════════════════════════════════════════
+   SCROLLBAR — light track
+══════════════════════════════════════════ */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .main-area { margin-left: 0; }
+}
+
+@media (max-width: 640px) {
+  .content-scroll { padding: 20px 16px 40px; }
+
+  .profile-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 22px 18px;
+  }
+
+  .profile-meta-chips { justify-content: center; }
+
+  .grid { grid-template-columns: 1fr; }
+
+  .card { padding: 20px 16px; }
+
+  .card-actions { flex-direction: column; }
+  .save-btn { width: 100%; justify-content: center; }
+
+  .danger-row { flex-direction: column; align-items: flex-start; }
+  .btn-danger { width: 100%; justify-content: center; }
+}
+
+/* for the subscription blloc */
+#planCard [hidden] { display: none !important; }
+
+.plan-rows { display: flex; flex-direction: column; }
+.plan-row {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid #EAF0F6; font-size: 14px;
+}
+.plan-row:last-child { border-bottom: 0; }
+.plan-row span { color: #59677D; }
+.plan-row strong { color: #172033; text-align: right; }
+
+.plan-notice {
+  margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+  background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 13px;
+}
+#planAction { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }

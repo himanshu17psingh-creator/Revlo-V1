@@ -1,0 +1,473 @@
+/*==========================================================
+    REVLO — CORE FEATURES SECTION
+    REVLO BLUE THEME
+    Existing HTML / PHP / JS selectors preserved.
+==========================================================*/
+
+/*=========================================
+    SECTION SHELL
+=========================================*/
+
+.features-section{
+    position:relative;
+
+    background:
+        radial-gradient(
+            700px 420px at 92% 0%,
+            rgba(37,99,235,.065),
+            transparent 68%
+        ),
+        radial-gradient(
+            600px 420px at 5% 100%,
+            rgba(96,165,250,.045),
+            transparent 70%
+        ),
+        #F6F9FF;
+
+    padding:6.5rem 0;
+    overflow:hidden;
+}
+
+.features-section .container{
+    width:100%;
+    max-width:1280px;
+    margin:0 auto;
+    padding:0 2rem;
+}
+
+/*=========================================
+    SECTION HEADER
+=========================================*/
+
+.features-section .section-header{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    max-width:620px;
+    margin:0 auto 3.75rem;
+}
+
+.features-section .section-tag{
+    display:inline-flex;
+    align-items:center;
+
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+
+    color:#1D4ED8;
+    background:rgba(37,99,235,.08);
+    border:1px solid rgba(37,99,235,.20);
+
+    padding:.5rem 1rem;
+    border-radius:100px;
+    margin-bottom:1.4rem;
+}
+
+.features-section .section-header h2{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:clamp(2rem,3.4vw,2.8rem);
+    line-height:1.2;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    margin:0 0 1.1rem;
+}
+
+.features-section .section-header p{
+    font-family:var(--font-body);
+    font-size:1.02rem;
+    line-height:1.7;
+    color:var(--ink-soft);
+    margin:0;
+}
+
+/*=========================================
+    BENTO GRID
+=========================================*/
+
+.features-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+
+    grid-template-areas:
+        "large large b c"
+        "large large d e"
+        "full full full full";
+
+    gap:1.5rem;
+}
+
+.features-grid .feature-card:nth-of-type(1){grid-area:large;}
+.features-grid .feature-card:nth-of-type(2){grid-area:b;}
+.features-grid .feature-card:nth-of-type(3){grid-area:c;}
+.features-grid .feature-card:nth-of-type(4){grid-area:d;}
+.features-grid .feature-card:nth-of-type(5){grid-area:e;}
+.features-grid .feature-card.featured-feature{grid-area:full;}
+
+/*=========================================
+    CARD — SHARED SHELL
+=========================================*/
+
+.feature-card{
+    position:relative;
+
+    background:var(--paper-solid);
+
+    border:1px solid rgba(16,33,58,.10);
+    border-radius:20px;
+
+    padding:2rem;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+
+    overflow:hidden;
+
+    transition:
+        transform .3s var(--ease),
+        box-shadow .3s var(--ease),
+        border-color .3s var(--ease);
+}
+
+.feature-card:hover{
+    transform:translateY(-4px);
+
+    box-shadow:
+        0 24px 50px -24px rgba(16,33,58,.18);
+
+    border-color:rgba(37,99,235,.18);
+}
+
+.feature-icon{
+    width:52px;
+    height:52px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:14px;
+
+    background:rgba(37,99,235,.08);
+
+    color:#2563EB;
+
+    font-size:1.4rem;
+
+    margin-bottom:1.25rem;
+    flex-shrink:0;
+}
+
+.feature-card h3{
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:1.08rem;
+
+    color:var(--ink);
+
+    letter-spacing:-.01em;
+    margin:0 0 .5rem;
+}
+
+.feature-card p{
+    font-family:var(--font-body);
+    font-size:.9rem;
+    line-height:1.6;
+
+    color:var(--ink-soft);
+
+    margin:0;
+}
+
+/*=========================================
+    LARGE CARD — FUEL INTELLIGENCE
+    Blue instrument-panel treatment
+=========================================*/
+
+.feature-card.large{
+    padding:2.6rem;
+    justify-content:flex-end;
+
+    min-height:300px;
+
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(96,165,250,.12),
+            transparent 34%
+        ),
+        linear-gradient(
+            160deg,
+            #FFFFFF 0%,
+            #EFF6FF 100%
+        );
+
+    border-color:rgba(37,99,235,.18);
+}
+
+.feature-card.large::before{
+    content:'';
+
+    position:absolute;
+
+    top:-70px;
+    right:-70px;
+
+    width:260px;
+    height:260px;
+
+    border-radius:50%;
+
+    background:
+        radial-gradient(
+            circle at center,
+            transparent 58%,
+            rgba(37,99,235,.16) 60%,
+            rgba(37,99,235,.16) 61.5%,
+            transparent 63%
+        ),
+        radial-gradient(
+            circle at center,
+            transparent 68%,
+            rgba(37,99,235,.09) 70%,
+            rgba(37,99,235,.09) 71%,
+            transparent 73%
+        );
+
+    pointer-events:none;
+}
+
+.feature-card.large::after{
+    content:'';
+
+    position:absolute;
+
+    top:34px;
+    right:34px;
+
+    width:10px;
+    height:10px;
+
+    border-radius:50%;
+
+    background:#2563EB;
+
+    box-shadow:
+        0 0 0 5px rgba(37,99,235,.10),
+        0 0 20px rgba(37,99,235,.25);
+}
+
+.feature-card.large .feature-icon{
+    width:64px;
+    height:64px;
+
+    font-size:1.75rem;
+
+    border-radius:16px;
+
+    background:#FFFFFF;
+
+    color:#2563EB;
+
+    box-shadow:
+        0 10px 24px -10px rgba(37,99,235,.35),
+        inset 0 0 0 1px rgba(37,99,235,.18);
+
+    margin-bottom:1.5rem;
+}
+
+.feature-card.large h3{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:1.5rem;
+
+    color:var(--ink);
+
+    margin:0 0 .6rem;
+}
+
+.feature-card.large p{
+    font-size:.96rem;
+    max-width:320px;
+}
+
+/*=========================================
+    FEATURED FEATURE — GIG DRIVER BUSINESS
+    Full-width deep navy banner
+=========================================*/
+
+.feature-card.featured-feature{
+    flex-direction:row;
+    align-items:center;
+
+    gap:1.75rem;
+
+    background:
+        radial-gradient(
+            ellipse 480px 220px at 85% 50%,
+            rgba(37,99,235,.28),
+            transparent 70%
+        ),
+        linear-gradient(
+            135deg,
+            #071A33 0%,
+            #0B2345 55%,
+            #102F5C 100%
+        );
+
+    border-color:rgba(37,99,235,.28);
+
+    padding:2.2rem 2.6rem;
+}
+
+.feature-card.featured-feature::before{
+    content:'';
+
+    position:absolute;
+    inset:0;
+
+    background:
+        radial-gradient(
+            ellipse 420px 220px at 85% 50%,
+            rgba(96,165,250,.16),
+            transparent 70%
+        );
+
+    pointer-events:none;
+}
+
+.feature-card.featured-feature .feature-icon{
+    width:60px;
+    height:60px;
+
+    font-size:1.6rem;
+
+    background:
+        linear-gradient(
+            135deg,
+            #60A5FA 0%,
+            #2563EB 100%
+        );
+
+    color:#fff;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.22),
+        0 10px 24px -8px rgba(37,99,235,.50);
+
+    margin-bottom:0;
+}
+
+.feature-card.featured-feature h3{
+    color:#fff;
+    font-size:1.15rem;
+    margin-bottom:.4rem;
+}
+
+.feature-card.featured-feature p{
+    color:rgba(255,255,255,.68);
+    max-width:460px;
+}
+
+.feature-card.featured-feature::after{
+    content:'FOR GIG DRIVERS';
+
+    position:absolute;
+
+    top:1.6rem;
+    right:2.2rem;
+
+    font-family:var(--font-mono);
+    font-size:.66rem;
+    font-weight:700;
+    letter-spacing:.08em;
+
+    color:rgba(147,197,253,.58);
+}
+
+/*=========================================
+    RESPONSIVE
+=========================================*/
+
+@media (max-width:1024px){
+
+    .features-grid{
+        grid-template-columns:repeat(2,1fr);
+
+        grid-template-areas:
+            "large large"
+            "b c"
+            "d e"
+            "full full";
+    }
+
+    .feature-card.large{
+        min-height:240px;
+    }
+}
+
+@media (max-width:640px){
+
+    .features-section{
+        padding:4rem 0;
+    }
+
+    .features-section .container{
+        padding:0 1.25rem;
+    }
+
+    .features-grid{
+        grid-template-columns:1fr;
+
+        grid-template-areas:
+            "large"
+            "b"
+            "c"
+            "d"
+            "e"
+            "full";
+
+        gap:1.1rem;
+    }
+
+    .feature-card{
+        padding:1.75rem;
+    }
+
+    .feature-card.large{
+        padding:2.1rem;
+        min-height:auto;
+    }
+
+    .feature-card.featured-feature{
+        flex-direction:column;
+        align-items:flex-start;
+        padding:2rem 1.75rem;
+    }
+
+    .feature-card.featured-feature::after{
+        position:static;
+        display:inline-block;
+        margin-top:1.1rem;
+    }
+}
+
+/*=========================================
+    REDUCED MOTION
+=========================================*/
+
+@media (prefers-reduced-motion:reduce){
+
+    .feature-card{
+        transition:none !important;
+    }
+}
+
+/*=========================================
+    END
+==================

@@ -1,0 +1,352 @@
+/*==========================================================
+    REVLO — HOW IT WORKS
+    Replaces the whole of assets/css/how.css.
+    All classes are prefixed hiw- so nothing else is touched.
+    Dark stage, so the page keeps alternating light and dark.
+==========================================================*/
+
+.hiw,
+.hiw *,
+.hiw *::before,
+.hiw *::after {
+    box-sizing: border-box;
+}
+
+.hiw {
+    --hiw-ink: #F4F8FF;
+    --hiw-soft: rgba(244, 248, 255, .74);
+    --hiw-line: rgba(244, 248, 255, .18);
+    --hiw-blue: #2563EB;
+    --hiw-blue-light: #60A5FA;
+    --hiw-stage: #091528;
+    --hiw-display: var(--font-display, "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --hiw-body: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --hiw-ease: cubic-bezier(.16, 1, .3, 1);
+    --hiw-gap: clamp(1.5rem, 4vw, 3.5rem);
+    --hiw-step-time: .6s;
+
+    position: relative;
+    padding: clamp(4.5rem, 9vw, 8rem) 0;
+    background:
+        radial-gradient(640px 420px at 88% 0%, rgba(37, 99, 235, .24), transparent 62%),
+        linear-gradient(180deg, #07111F, #0B1730);
+    color: var(--hiw-ink);
+    font-family: var(--hiw-body);
+}
+
+.hiw .hiw-wrap {
+    width: min(100% - 2rem, 1240px);
+    margin-inline: auto;
+}
+
+/*=========================================
+    HEADER
+=========================================*/
+
+.hiw .hiw-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.hiw .hiw-title {
+    margin: 0 0 1rem;
+    font-family: var(--hiw-display);
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -.015em;
+    color: var(--hiw-ink);
+}
+
+.hiw .hiw-lede {
+    max-width: 44ch;
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: var(--hiw-soft);
+}
+
+/*=========================================
+    PATH TABS (only shown when JS runs)
+=========================================*/
+
+.hiw .hiw-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.hiw .hiw-tabs[hidden] {
+    display: none;
+}
+
+.hiw .hiw-tab {
+    min-height: 46px;
+    padding: .65rem 1.2rem;
+    border: 1px solid rgba(244, 248, 255, .26);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hiw-soft);
+    font-family: var(--hiw-body);
+    font-size: .92rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.hiw .hiw-tab:hover {
+    border-color: rgba(244, 248, 255, .6);
+    color: #fff;
+}
+
+.hiw .hiw-tab[aria-selected="true"] {
+    border-color: var(--hiw-blue);
+    background: var(--hiw-blue);
+    color: #fff;
+}
+
+.hiw .hiw-tab:focus-visible,
+.hiw .hiw-panel:focus-visible {
+    outline: 3px solid rgba(147, 197, 253, .85);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+/*=========================================
+    PANELS
+=========================================*/
+
+.hiw .hiw-panel[hidden] {
+    display: none;
+}
+
+.hiw .hiw-panel + .hiw-panel {
+    margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+/* Without JavaScript each path shows a small label */
+.hiw .hiw-panel-title {
+    margin: 0 0 1.5rem;
+    font-family: var(--hiw-body);
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--hiw-blue-light);
+}
+
+/* With JavaScript the tab already names the path */
+.hiw.hiw-js .hiw-panel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/*=========================================
+    STEPS
+    Final (finished) look is the default.
+    The "not yet drawn" look only exists while
+    how.js is running.
+=========================================*/
+
+.hiw .hiw-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--hiw-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hiw .hiw-step {
+    position: relative;
+    min-width: 0;
+}
+
+.hiw .hiw-marker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border: 2px solid var(--hiw-blue-light);
+    border-radius: 50%;
+    background: linear-gradient(145deg, var(--hiw-blue-light), var(--hiw-blue));
+    color: #fff;
+    font-family: var(--hiw-display);
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1;
+    transition:
+        background .5s ease calc(var(--i, 0) * var(--hiw-step-time)),
+        border-color .5s ease calc(var(--i, 0) * var(--hiw-step-time)),
+        color .5s ease calc(var(--i, 0) * var(--hiw-step-time));
+}
+
+/* the line between one marker and the next */
+.hiw .hiw-step:not(:last-child)::before,
+.hiw .hiw-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 26px;
+    left: 54px;
+    width: calc(100% + var(--hiw-gap) - 54px);
+    height: 2px;
+}
+
+.hiw .hiw-step:not(:last-child)::before {
+    background: var(--hiw-line);
+}
+
+.hiw .hiw-step:not(:last-child)::after {
+    background: linear-gradient(90deg, var(--hiw-blue-light), var(--hiw-blue));
+    transform-origin: left;
+    transition: transform var(--hiw-step-time) var(--hiw-ease)
+        calc(var(--i, 0) * var(--hiw-step-time) + .3s);
+}
+
+.hiw .hiw-step-title {
+    margin: 1.5rem 0 .6rem;
+    font-family: var(--hiw-display);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--hiw-ink);
+}
+
+.hiw .hiw-step-text {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--hiw-soft);
+}
+
+.hiw .hiw-step-title,
+.hiw .hiw-step-text {
+    transition:
+        opacity .5s ease calc(var(--i, 0) * var(--hiw-step-time) + .1s),
+        transform .5s var(--hiw-ease) calc(var(--i, 0) * var(--hiw-step-time) + .1s);
+}
+
+/*---------- the "not yet drawn" look (JS only) ----------*/
+
+.hiw.hiw-js .hiw-panel:not(.is-drawn) .hiw-marker {
+    border-color: var(--hiw-line);
+    background: var(--hiw-stage);
+    color: var(--hiw-soft);
+}
+
+.hiw.hiw-js .hiw-panel:not(.is-drawn) .hiw-step::after {
+    transform: scaleX(0);
+}
+
+.hiw.hiw-js .hiw-panel:not(.is-drawn) .hiw-step-title,
+.hiw.hiw-js .hiw-panel:not(.is-drawn) .hiw-step-text {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+/*=========================================
+    RESULT LINE
+=========================================*/
+
+.hiw .hiw-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem 1.5rem;
+    margin: clamp(2.25rem, 5vw, 3.5rem) 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hiw-line);
+}
+
+.hiw .hiw-result-label {
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--hiw-blue-light);
+}
+
+.hiw .hiw-result-text {
+    font-family: var(--hiw-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    line-height: 1.35;
+    color: var(--hiw-ink);
+}
+
+/*=========================================
+    PHONES AND SMALL TABLETS — vertical timeline
+=========================================*/
+
+@media (max-width: 799px) {
+    .hiw .hiw-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .hiw .hiw-step {
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr);
+        column-gap: 1.25rem;
+        padding-bottom: 2.25rem;
+    }
+
+    .hiw .hiw-step:last-child {
+        padding-bottom: 0;
+    }
+
+    .hiw .hiw-marker {
+        grid-row: span 2;
+    }
+
+    .hiw .hiw-step-title {
+        margin: .85rem 0 .4rem;
+    }
+
+    .hiw .hiw-step-text {
+        max-width: none;
+        grid-column: 2;
+    }
+
+    .hiw .hiw-step:not(:last-child)::before,
+    .hiw .hiw-step:not(:last-child)::after {
+        top: 54px;
+        bottom: 0;
+        left: 26px;
+        width: 2px;
+        height: auto;
+    }
+
+    .hiw .hiw-step:not(:last-child)::after {
+        background: linear-gradient(180deg, var(--hiw-blue-light), var(--hiw-blue));
+        transform-origin: top;
+    }
+
+    .hiw.hiw-js .hiw-panel:not(.is-drawn) .hiw-step::after {
+        transform: scaleY(0);
+    }
+}
+
+/*=========================================
+    REDUCED MOTION
+=========================================*/
+
+@media (prefers-reduced-motion: reduce) {
+    .hiw .hiw-tab,
+    .hiw .hiw-marker,
+    .hiw .hiw-step::after,
+    .hiw .hiw-step-title,
+    .hiw .hiw-step-text {
+        transition: none !important;
+    }
+}

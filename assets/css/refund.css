@@ -1,0 +1,123 @@
+:root{
+    --pump-amber:#E87C12;
+    --alert-red:#FD2D2D;
+    --ink:#1A1815;
+    --ink-soft:#5B564E;
+    --paper:#FFFFFF;
+    --paper-warm:#FAF8F5;
+    --line:#E8E3DA;
+    --mono:'JetBrains Mono', monospace;
+    --sans:'Space Grotesk', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--pump-amber);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  .topbar{
+    border-bottom:1px solid var(--line);
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;
+    top:0;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(8px);
+    z-index:10;
+  }
+  .brand{font-weight:800;font-size:20px;letter-spacing:-0.02em;color:var(--ink);}
+  .brand span{color:var(--pump-amber);}
+  .topbar a.back{font-family:var(--mono);font-size:13px;color:var(--ink-soft);}
+
+  .wrap{max-width:840px;margin:0 auto;padding:56px 24px 120px;}
+
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--pump-amber);margin-bottom:14px;
+  }
+  h1{font-size:38px;font-weight:800;letter-spacing:-0.02em;margin:0 0 10px;}
+  .meta{font-family:var(--mono);font-size:13px;color:var(--ink-soft);margin-bottom:40px;}
+  .meta strong{color:var(--ink);}
+
+  .intro{
+    font-size:16px;color:var(--ink-soft);border-left:3px solid var(--pump-amber);
+    padding-left:18px;margin-bottom:44px;
+  }
+
+  .toc{
+    background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;
+    padding:24px 28px;margin-bottom:56px;
+  }
+  .toc h2{
+    font-family:var(--mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 14px;font-weight:600;
+  }
+  .toc ol{margin:0;padding-left:20px;columns:2;column-gap:24px;}
+  .toc li{font-size:14px;margin-bottom:8px;break-inside:avoid;}
+  .toc a{color:var(--ink);}
+  .toc a:hover{color:var(--pump-amber);}
+
+  section{margin-bottom:40px;scroll-margin-top:90px;}
+  section h2{
+    font-size:20px;font-weight:700;letter-spacing:-0.01em;margin:0 0 14px;
+    display:flex;align-items:baseline;gap:10px;
+  }
+  section h2 .num{font-family:var(--mono);font-size:14px;color:var(--pump-amber);font-weight:600;}
+  section h3{font-size:15px;font-weight:700;margin:20px 0 8px;}
+  section p{font-size:15px;color:var(--ink);margin:0 0 12px;}
+  section ul, section ol{font-size:15px;padding-left:22px;margin:0 0 12px;}
+  section li{margin-bottom:6px;}
+
+  table{
+    width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:14px;
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  }
+  th, td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{
+    background:var(--paper-warm);font-family:var(--mono);font-size:12px;
+    text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-soft);font-weight:600;
+  }
+  tr:last-child td{border-bottom:none;}
+
+  .callout{
+    background:#FFF7ED;border:1px solid #F3D9B8;border-left:3px solid var(--pump-amber);
+    border-radius:8px;padding:14px 18px;font-size:14px;color:#7A4A0E;margin:16px 0;
+  }
+  .callout.red{
+    background:#FEECEC;border-color:#F8BCBC;border-left-color:var(--alert-red);color:#8A1414;
+  }
+
+  .placeholder{
+    font-family:var(--mono);font-size:13px;background:var(--paper-warm);
+    border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--ink-soft);
+  }
+
+  hr.div{border:none;border-top:1px solid var(--line);margin:48px 0;}
+
+  .contact-box{
+    background:var(--ink);color:var(--paper-warm);border-radius:12px;padding:28px 30px;
+  }
+  .contact-box h2{color:var(--paper);}
+  .contact-box .num{color:var(--pump-amber);}
+  .contact-box p{color:#D8D3C8;}
+  .contact-box a{color:var(--pump-amber);}
+
+  footer{
+    max-width:840px;margin:0 auto;padding:0 24px 60px;
+    font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+  }
+
+  @media (max-width:640px){
+    .wrap{padding:36px 18px 90px;}
+    h1{font-size:28px;}
+    .toc ol{columns:1;}
+    table{font-size:13px;}
+  }

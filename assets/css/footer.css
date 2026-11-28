@@ -1,0 +1,318 @@
+/*==========================================================
+    REVLO — SITE FOOTER
+    Replaces the whole of assets/css/footer.css.
+    Works with the new includes/footer.php.
+==========================================================*/
+
+.site-footer,
+.site-footer *,
+.site-footer *::before,
+.site-footer *::after {
+    box-sizing: border-box;
+}
+
+.site-footer {
+    --sf-brand: #2563EB;
+    --sf-brand-dark: #1D4ED8;
+    --sf-brand-light: #60A5FA;
+
+    --sf-text: #F5F9FF;
+    --sf-text-soft: rgba(232, 241, 255, .80);
+    --sf-text-muted: rgba(200, 218, 245, .66);
+    --sf-text-faint: rgba(200, 218, 245, .60);
+    --sf-line: rgba(180, 205, 240, .14);
+
+    --sf-display: var(--font-display, "Fraunces", Georgia, "Times New Roman", serif);
+    --sf-body: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --sf-ease: cubic-bezier(.4, 0, .2, 1);
+
+    position: relative;
+    width: 100%;
+    padding-top: clamp(4rem, 8vw, 6.5rem);
+    background:
+        radial-gradient(560px 380px at 88% 0%, rgba(37, 99, 235, .16), transparent 65%),
+        linear-gradient(180deg, #07111F 0%, #081321 100%);
+    color: var(--sf-text);
+    font-family: var(--sf-body);
+    overflow: hidden;
+}
+
+.site-footer__container {
+    width: min(100% - 3rem, 1240px);
+    margin-inline: auto;
+}
+
+/*=========================================
+    TOP AREA
+=========================================*/
+
+.site-footer__top {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr 1.35fr;
+    column-gap: clamp(1.75rem, 3.5vw, 3.5rem);
+    padding-bottom: 3.5rem;
+    border-bottom: 1px solid var(--sf-line);
+}
+
+.site-footer__brand,
+.site-footer__col {
+    min-width: 0;
+}
+
+/*=========================================
+    BRAND
+=========================================*/
+
+.site-footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-footer__logo-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #60A5FA 0%, #2563EB 50%, #1D4ED8 100%);
+    color: #fff;
+    font-family: var(--sf-body);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .4), 0 8px 18px rgba(37, 99, 235, .25);
+}
+
+.site-footer__logo-text {
+    font-family: var(--sf-display);
+    font-size: 1.55rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: #fff;
+}
+
+.site-footer__tagline {
+    max-width: 30ch;
+    margin: 0 0 1rem;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: var(--sf-text-soft);
+}
+
+.site-footer__notice {
+    max-width: 34ch;
+    margin: 0 0 1.5rem;
+    font-size: .88rem;
+    line-height: 1.65;
+    color: var(--sf-text-muted);
+}
+
+.site-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.site-footer__social a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--sf-line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .04);
+    color: var(--sf-text-soft);
+    font-size: .9rem;
+    text-decoration: none;
+    transition: color .2s var(--sf-ease), border-color .2s var(--sf-ease), background .2s var(--sf-ease);
+}
+
+.site-footer__social a:hover {
+    color: #fff;
+    border-color: rgba(96, 165, 250, .5);
+    background: rgba(37, 99, 235, .25);
+}
+
+/*=========================================
+    LINK COLUMNS
+=========================================*/
+
+.site-footer__heading {
+    margin: .2rem 0 1.15rem;
+    font-family: var(--sf-body);
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: #fff;
+}
+
+.site-footer__col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer__col li + li {
+    margin-top: .7rem;
+}
+
+.site-footer__col li a {
+    font-size: .93rem;
+    line-height: 1.5;
+    color: var(--sf-text-muted);
+    text-decoration: none;
+    transition: color .2s var(--sf-ease);
+}
+
+.site-footer__col li a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/*=========================================
+    CONTACT
+=========================================*/
+
+.site-footer__contact p {
+    max-width: 30ch;
+    margin: 0 0 1.1rem;
+    font-size: .93rem;
+    line-height: 1.65;
+    color: var(--sf-text-muted);
+}
+
+.site-footer__email {
+    display: block;
+    margin-bottom: .85rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: rgba(96, 165, 250, .6);
+    text-underline-offset: 5px;
+    overflow-wrap: anywhere;
+}
+
+.site-footer__email:hover {
+    color: #BFDBFE;
+}
+
+.site-footer__demo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .6rem 1.1rem;
+    border: 1px solid rgba(147, 197, 253, .4);
+    border-radius: 10px;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s var(--sf-ease), border-color .2s var(--sf-ease);
+}
+
+.site-footer__demo:hover {
+    background: rgba(37, 99, 235, .25);
+    border-color: rgba(147, 197, 253, .75);
+}
+
+/*=========================================
+    FOCUS (keyboard users)
+=========================================*/
+
+.site-footer a:focus-visible {
+    outline: 3px solid var(--sf-brand-light);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/*=========================================
+    BOTTOM BAR
+=========================================*/
+
+.site-footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    padding: 1.5rem 0;
+    font-size: .85rem;
+    color: var(--sf-text-faint);
+}
+
+.site-footer__bottom p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.site-footer__legalline {
+    max-width: 90ch;
+    margin: 0;
+    padding-bottom: 1.75rem;
+    font-size: .8rem;
+    line-height: 1.65;
+    color: var(--sf-text-faint);
+}
+
+/*=========================================
+    RESPONSIVE
+=========================================*/
+
+@media (max-width: 1099px) {
+    .site-footer__top {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: 2.75rem;
+    }
+
+    .site-footer__brand,
+    .site-footer__contact {
+        grid-column: 1 / -1;
+    }
+
+    .site-footer__tagline,
+    .site-footer__notice,
+    .site-footer__contact p {
+        max-width: 52ch;
+    }
+}
+
+@media (max-width: 639px) {
+    .site-footer__container {
+        width: min(100% - 2rem, 1240px);
+    }
+
+    .site-footer__top {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1.5rem;
+        row-gap: 2.25rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .site-footer__col[aria-labelledby="footer-legal"] {
+        grid-column: 1 / -1;
+    }
+
+    .site-footer__bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/*=========================================
+    REDUCED MOTION
+=========================================*/
+
+@media (prefers-reduced-motion: reduce) {
+    .site-footer a {
+        transition: none;
+    }
+}

@@ -1,0 +1,489 @@
+/* ===================================================
+   REVLO WEBSITE - FOUNDATION STYLES
+=================================================== */
+
+
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ font-family:"Inter",sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+button{font:inherit;cursor:pointer;border:none;background:none}
+.container{width:min(92%,1280px);margin:auto}
+
+
+
+
+/*==========================================================
+    FAQ + CLOSING CTA  (new)
+    Classes are prefixed fq- and rcta-. They replace the old
+    .faq-* and .cta-* rules, which have been removed from this
+    file because the HTML no longer uses them.
+    Needs: includes/markup from faq-cta-section.php and
+    assets/js/faq.js
+==========================================================*/
+.fq,
+.fq *,
+.fq *::before,
+.fq *::after,
+.rcta,
+.rcta *,
+.rcta *::before,
+.rcta *::after {
+    box-sizing: border-box;
+}
+
+.fq,
+.rcta {
+    --fq-ink: var(--ink, #0b1220);
+    --fq-soft: #4b5b70;
+    --fq-line: rgba(15, 35, 64, .14);
+    --fq-blue: #2563eb;
+    --fq-blue-deep: #1746b5;
+    --fq-paper: #f8fbff;
+    --fq-display: var(--font-display, "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    --fq-body: var(--font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-family: var(--fq-body);
+}
+
+/*=========================================
+    FAQ
+=========================================*/
+
+.fq {
+    padding: clamp(4rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+    background: var(--fq-paper);
+    color: var(--fq-ink);
+}
+
+.fq .fq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    width: min(100% - 2rem, 1240px);
+    margin-inline: auto;
+}
+
+.fq .fq-intro {
+    position: sticky;
+    top: 6rem;
+}
+
+.fq .fq-title {
+    margin: 0 0 1.1rem;
+    font-family: var(--fq-display);
+    font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+    color: var(--fq-ink);
+}
+
+.fq .fq-lede {
+    max-width: 36ch;
+    margin: 0 0 1.5rem;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--fq-soft);
+}
+
+.fq .fq-help {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.6;
+    color: var(--fq-soft);
+}
+
+.fq a {
+    color: var(--fq-blue-deep);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+}
+
+.fq a:hover {
+    color: #1e3a8a;
+}
+
+.fq a:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .55);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/*---------- list ----------*/
+
+.fq .fq-list {
+    border-bottom: 1px solid var(--fq-line);
+}
+
+.fq .fq-item {
+    border-top: 1px solid var(--fq-line);
+}
+
+.fq .fq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.45rem 0;
+    list-style: none;
+    cursor: pointer;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--fq-ink);
+    transition: color .2s ease;
+}
+
+.fq .fq-q::-webkit-details-marker {
+    display: none;
+}
+
+.fq .fq-q::marker {
+    content: "";
+}
+
+.fq .fq-q:hover {
+    color: var(--fq-blue-deep);
+}
+
+.fq .fq-q:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .55);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+/* plus / minus drawn in CSS, so no icon font is needed */
+.fq .fq-icon {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--fq-line);
+    border-radius: 50%;
+    background: #fff;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.fq .fq-icon::before,
+.fq .fq-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 2px;
+    margin: -1px 0 0 -6px;
+    border-radius: 2px;
+    background: var(--fq-blue-deep);
+    transition: transform .25s ease, background .2s ease;
+}
+
+.fq .fq-icon::after {
+    transform: rotate(90deg);
+}
+
+.fq .fq-item[open] .fq-icon {
+    border-color: var(--fq-blue);
+    background: var(--fq-blue);
+}
+
+.fq .fq-item[open] .fq-icon::before,
+.fq .fq-item[open] .fq-icon::after {
+    background: #fff;
+}
+
+.fq .fq-item[open] .fq-icon::after {
+    transform: rotate(0deg);
+}
+
+.fq .fq-a {
+    padding: 0 3.5rem 1.6rem 0;
+}
+
+.fq .fq-a p {
+    max-width: 60ch;
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--fq-soft);
+}
+
+.fq .fq-item[open] .fq-a {
+    animation: fq-in .28s ease;
+}
+
+@keyframes fq-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/*=========================================
+    CLOSING CTA
+=========================================*/
+
+.rcta {
+    padding: 0 0 clamp(4rem, 8vw, 7rem);
+    background: var(--fq-paper);
+}
+
+.rcta .rcta-wrap {
+    width: min(100% - 2rem, 1240px);
+    margin-inline: auto;
+}
+
+.rcta .rcta-panel {
+    --rcta-image: none;
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2.5rem, 6vw, 5rem);
+    border-radius: 28px;
+    color: #fff;
+    background:
+        linear-gradient(90deg, rgba(7, 21, 47, .55) 0%, rgba(7, 21, 47, 0) 70%),
+        var(--rcta-image) center / cover no-repeat,
+        linear-gradient(135deg, #0a1d3b 0%, #123d78 55%, #1746b5 100%);
+}
+
+.rcta .rcta-title {
+    max-width: 14ch;
+    margin: 0 0 1rem;
+    font-family: var(--fq-display);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+    color: #fff;
+}
+
+.rcta .rcta-text {
+    max-width: 44ch;
+    margin: 0 0 2rem;
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, .88);
+}
+
+.rcta .rcta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin: 0 0 1.25rem;
+}
+
+.rcta .rcta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: .85rem 1.5rem;
+    border: 1px solid #fff;
+    border-radius: 10px;
+    background: #fff;
+    color: #0a1d3b;
+    font-family: var(--fq-body);
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    transition: transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.rcta .rcta-btn:hover {
+    transform: translateY(-2px);
+    background: #e8f0ff;
+}
+
+.rcta .rcta-btn--ghost {
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(255, 255, 255, .55);
+    color: #fff;
+}
+
+.rcta .rcta-btn--ghost:hover {
+    background: rgba(255, 255, 255, .16);
+    border-color: #fff;
+}
+
+.rcta .rcta-btn:focus-visible {
+    outline: 3px solid rgba(147, 197, 253, .9);
+    outline-offset: 3px;
+}
+
+.rcta .rcta-note {
+    margin: 0;
+    font-size: .88rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .75);
+}
+
+/*=========================================
+    RESPONSIVE
+=========================================*/
+
+@media (max-width: 899px) {
+    .fq .fq-wrap {
+        grid-template-columns: 1fr;
+    }
+
+    .fq .fq-intro {
+        position: static;
+    }
+
+    .fq .fq-lede {
+        max-width: 52ch;
+    }
+}
+
+@media (max-width: 639px) {
+    .fq .fq-q {
+        font-size: 1.05rem;
+        padding: 1.25rem 0;
+    }
+
+    .fq .fq-a {
+        padding-right: 0;
+    }
+
+    .rcta .rcta-panel {
+        border-radius: 20px;
+    }
+
+    .rcta .rcta-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/*=========================================
+    REDUCED MOTION
+=========================================*/
+
+@media (prefers-reduced-motion: reduce) {
+    .fq .fq-q,
+    .fq .fq-icon,
+    .fq .fq-icon::before,
+    .fq .fq-icon::after,
+    .rcta .rcta-btn {
+        transition: none;
+    }
+
+    .fq .fq-item[open] .fq-a {
+        animation: none;
+    }
+}
+
+
+
+/*==================================
+            FOOTER
+===================================*/
+
+.footer{
+
+background:linear-gradient(180deg, #07111F 0%, #0B1730 100%);
+
+color:white;
+
+padding:90px 0 30px;
+
+}
+
+.footer-grid{
+
+display:grid;
+
+grid-template-columns:2fr 1fr 1fr 1fr;
+
+gap:50px;
+
+margin-bottom:50px;
+
+}
+
+.footer-grid h2{
+
+font-size:34px;
+
+margin-bottom:20px;
+
+}
+
+.footer-grid h4{
+
+margin-bottom:20px;
+
+}
+
+.footer-grid a{
+
+display:block;
+
+margin-bottom:12px;
+
+color:#CBD5E1;
+
+}
+
+.footer-grid p{
+
+color:#94A3B8;
+
+line-height:1.8;
+
+}
+
+.footer-bottom{
+
+border-top:1px solid rgba(255,255,255,.08);
+
+padding-top:25px;
+
+text-align:center;
+
+color:#94A3B8;
+
+}
+
+@media(max-width:900px){
+
+.footer-grid{
+
+grid-template-columns:1fr 1fr;
+
+}
+
+}
+
+@media(max-width:600px){
+
+.footer-grid{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+/*==========================================================
+    REVLO BLUE — FOUNDATION POLISH
+==========================================================*/
+
+.footer-grid a{
+    transition:color .2s ease, transform .2s ease;
+}
+
+.footer-grid a:hover{
+    color:#60A5FA;
+}

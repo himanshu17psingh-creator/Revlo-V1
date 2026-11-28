@@ -1,0 +1,945 @@
+/*=========================================================
+                    REVLO ADD VEHICLE  (add-vehicle.php)
+                    LIGHT THEME — v3
+
+                    Ported from the dark glassy-navy build onto
+                    the same light system as the dashboard, Pulse,
+                    Care and Garage: soft-blue page, white cards,
+                    --shadow-card / --shadow-hover, --text-primary/
+                    secondary/tertiary type scale, Outfit +
+                    JetBrains Mono (swapped from the old Syne/DM
+                    Sans pairing so this page reads as part of the
+                    same app, not a standalone product).
+
+                    Brand identity is Garage's gold — this page
+                    lives under the Garage™ flow (breadcrumb reads
+                    Garage → New Vehicle), so it uses the exact
+                    same --brand / --brand-light / --brand-dark
+                    values as garage.css, not a near-miss shade.
+
+                    Functional accent colors are kept DISTINCT from
+                    brand gold on purpose, same convention as the
+                    dark build — they're signals for "why is this
+                    field showing", not brand decoration:
+                        Required section   → orange (urgency)
+                        Optional section    → blue   (informational)
+                        EV-only fields       → green  (Fuel = Electric)
+                        PAYD-only fields      → blue   (Insurance = PAYD)
+                        Financing-only fields → orange (EMI checked)
+
+                    CLEANUP — the old file duplicated a full dark
+                    .sidebar/.nav/.brand-wrap/.logout-btn block that
+                    fought with the shared sidebar.css this page
+                    also loads. That's removed; only the sidebar
+                    token fallbacks remain, same pattern as Care/
+                    Pulse/Garage.
+
+                    The [hidden] specificity fix for EV/PAYD/
+                    Financing field groups is preserved exactly —
+                    still required, unrelated to the theme change.
+=========================================================*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+
+    /* ── Canvas / surfaces — same scale as the dashboard ── */
+    --bg:      #F3F6FA;
+    --bg-deep: #EDF2F8;
+    --card:    #FFFFFF;
+    --card2:   #F8FAFC;
+    --card3:   #F1F5F9;
+    --border:        #DFE6EF;
+    --border-soft:   #EAF0F6;
+    --border-strong: #CDD7E4;
+
+    /* ── Text ── */
+    --text:  #172033;
+    --muted: #59677D;
+    --muted2:#8794A8;
+
+    /* ── Brand — Garage's identity color: gold/amber ──
+       Matched exactly to garage.css so Add Vehicle and Garage
+       read as one brand, not two similar golds. */
+    --brand:       #E8AF12;
+    --brand-light: #FFD24C;
+    --brand-dark:  #B8850A;
+
+    --brand-gradient: linear-gradient(135deg, var(--brand), var(--brand-light));
+
+    --brand-soft: rgba(232,175,18,.12);
+    --brand-line: rgba(232,175,18,.28);
+
+    --glow-gold: radial-gradient(circle at 100% 0%, rgba(232,175,18,.10), transparent 55%);
+
+    /* Functional accents — NOT brand gold, same rule as the dark
+       build: these signal "why this field is here", not identity. */
+    --green:      #16A34A;
+    --green-soft: #EFFCF3;
+    --green-line: rgba(22,163,74,.22);
+
+    --orange:      #D97706;
+    --orange-soft: #FFFBEB;
+    --orange-line: rgba(217,119,6,.24);
+
+    --info-blue:      #2563EB;
+    --info-blue-soft: #EEF5FF;
+    --info-blue-line: rgba(37,99,235,.24);
+
+    /* Shadows — identical recipe to the dashboard so this page's
+       cards sit at the same visual depth as every other page. */
+    --shadow-card:
+        0 2px 5px rgba(15, 23, 42, .025),
+        0 10px 28px rgba(15, 23, 42, .045);
+    --shadow-hover:
+        0 6px 12px rgba(15, 23, 42, .035),
+        0 18px 38px rgba(15, 23, 42, .075);
+    --shadow-deep:
+        0 18px 50px rgba(15, 23, 42, .13);
+
+    --font-ui:   "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, monospace;
+}
+
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR TOKEN FALLBACKS
+   Same gap as Care/Pulse/Garage: sidebar.css needs a token set
+   this page's own CSS doesn't otherwise define. Defined here so
+   the sidebar renders correctly on its own. The old duplicate
+   .sidebar/.nav block is intentionally NOT restored — it fought
+   with shared sidebar.css instead of feeding it tokens.
+   ───────────────────────────────────────────────────────── */
+:root {
+    --z-sidebar:  1000;
+    --z-dropdown: 1100;
+
+    --bg-sidebar: linear-gradient(180deg, #0A274A 0%, #09213E 55%, #081F39 100%);
+    --text-on-dark: #FFFFFF;
+
+    --sidebar-width: 290px;
+
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-7: 28px;
+
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+
+    --transition:      220ms;
+    --transition-fast: 150ms;
+    --ease-standard: cubic-bezier(.2,.8,.2,1);
+
+    --success: #22C55E;
+
+    --text-xs: 9px;
+    --text-sm: 11px;
+
+    --weight-regular:  400;
+    --weight-medium:   500;
+    --weight-semibold: 600;
+    --weight-bold:     700;
+
+    --revlo-blue:       #2563EB;
+    --revlo-blue-light: #60A5FA;
+    --revlo-blue-soft:  #EEF5FF;
+
+    --border-light:  #EAF0F6;
+
+    --shadow-xl: 0 18px 50px rgba(15,23,42,.13);
+
+    --bg-surface-hover: #F1F5F9;
+    --bg-surface-soft:  #F8FAFC;
+    --text-primary:   var(--text);
+    --text-tertiary:  var(--muted2);
+
+    --overlay-dark: rgba(6,20,38,.48);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+
+/*=========================================================
+                    AMBIENT
+                    Same restraint move as Care/Pulse/Garage —
+                    a faint corner warmth instead of the dark
+                    build's animated glow orbs.
+=========================================================*/
+
+.ambient {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .06;
+}
+
+.orb-1 { width: 380px; height: 380px; background: var(--brand);       top: -140px; right: -120px; }
+.orb-2 { width: 300px; height: 300px; background: var(--brand-light); bottom: 10%;  left: -120px; }
+.orb-3 { width: 240px; height: 240px; background: var(--brand-dark);  bottom: 30%;  right: 15%;   }
+
+
+/*=========================================================
+                    CONTENT
+=========================================================*/
+
+.content {
+    margin-left: 290px;
+    padding: 45px;
+    max-width: 1300px;
+    min-height: 100vh;
+    position: relative;
+}
+
+@media (max-width: 900px) {
+    .content {
+        margin-left: 0;
+        padding: 24px 18px;
+    }
+}
+
+
+/*=========================================================
+                    PAGE HEADER
+=========================================================*/
+
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted2);
+    font-weight: 600;
+}
+
+.breadcrumb i {
+    font-size: 9px;
+    opacity: .6;
+}
+
+.breadcrumb .active {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.page-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.page-header .ghost-btn {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 13px;
+}
+
+.time-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-line);
+    color: var(--brand-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/*=========================================================
+                    HERO CARD
+=========================================================*/
+
+.hero-card {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 40px 44px;
+    background:
+        var(--glow-gold),
+        linear-gradient(145deg, #FFFFFF 0%, #FBFCFE 60%, #FFF8E9 100%);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+}
+
+.hero-card::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+
+    height: 4px;
+
+    background: var(--brand-gradient);
+}
+
+.hero-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex: 1;
+}
+
+.hero-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 19px;
+    background: var(--brand-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #241A00;
+    font-size: 26px;
+    flex-shrink: 0;
+    box-shadow: 0 10px 26px rgba(232,175,18,.30);
+}
+
+.hero-text {
+    flex: 1;
+    min-width: 200px;
+}
+
+.hero-text h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+.hero-text p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 460px;
+}
+
+.hero-steps {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted2);
+}
+
+.step.active {
+    color: var(--text);
+}
+
+.step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--card2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted2);
+    transition: var(--transition);
+}
+
+.step.active .step-num {
+    background: var(--brand-gradient);
+    border-color: transparent;
+    color: #241A00;
+    box-shadow: 0 4px 16px rgba(232,175,18,.32);
+}
+
+.step-line {
+    width: 36px;
+    height: 1px;
+    background: var(--border-strong);
+    margin: 0 6px;
+    margin-bottom: 22px;
+}
+
+.hero-illustration {
+    font-size: 90px;
+    color: rgba(232,175,18,.08);
+    line-height: 1;
+    flex-shrink: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+@media (max-width: 1024px) {
+    .hero-text h1 { font-size: 26px; }
+    .hero-illustration { font-size: 64px; }
+}
+
+@media (max-width: 860px) {
+    .hero-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 30px;
+        gap: 22px;
+    }
+    .hero-inner { gap: 18px; }
+    .hero-illustration { display: none; }
+    .hero-text h1 { font-size: 24px; }
+    .hero-steps { margin-top: 6px; margin-left: 0; }
+}
+
+
+/*=========================================================
+                    FORM SECTIONS
+=========================================================*/
+
+.form-section {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 34px 38px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+}
+
+/* Top accent line — orange for required/strongly-recommended
+   sections, blue for the optional section. Kept distinct from
+   brand gold on purpose, same rule as the dark build. */
+
+.form-section::before {
+    content: "";
+
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 0;
+
+    height: 3px;
+
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    opacity: .8;
+}
+
+.form-section.optional-section::before {
+    background: linear-gradient(90deg, transparent, var(--info-blue), transparent);
+}
+
+/*=========================================================
+                    SECTION HEADER
+=========================================================*/
+
+.section-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-bottom: 28px;
+}
+
+.section-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.required-badge {
+    background: var(--orange-soft);
+    border: 1px solid var(--orange-line);
+    color: var(--orange);
+}
+
+.optional-badge {
+    background: var(--info-blue-soft);
+    border: 1px solid var(--info-blue-line);
+    color: var(--info-blue);
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1 0 100%;
+    letter-spacing: -.01em;
+}
+
+.section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+}
+
+.section-sub {
+    font-size: 13px;
+    color: var(--muted2);
+    margin-top: -4px;
+    width: 100%;
+    line-height: 1.6;
+}
+
+
+/*=========================================================
+                    FORM GRID
+=========================================================*/
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── [hidden] FIX — preserved from the dark build ──
+   .form-group's own display:flex ties in specificity with the
+   browser's built-in [hidden]{display:none} rule, and author
+   CSS wins that tie by default — so JS setting el.hidden = true
+   had no visible effect. This re-asserts display:none with
+   higher priority so EV/PAYD/Financing fields actually hide. */
+.form-group[hidden] {
+    display: none !important;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 9px;
+    color: var(--muted2);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.label-icon {
+    color: var(--muted2);
+    font-size: 11px;
+    width: 14px;
+    text-align: center;
+}
+
+.required-star {
+    color: var(--orange);
+    font-size: 14px;
+    line-height: 1;
+    margin-left: auto;
+}
+
+
+/*=========================================================
+                    INPUT WRAPPERS
+=========================================================*/
+
+.input-wrap,
+.select-wrap {
+    position: relative;
+}
+
+.select-wrap {
+    display: flex;
+    align-items: center;
+}
+
+.select-arrow {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted2);
+    font-size: 11px;
+    pointer-events: none;
+    transition: var(--transition);
+}
+
+.select-wrap select:focus ~ .select-arrow {
+    color: var(--brand-dark);
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 50px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--card2);
+    padding: 0 16px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font-ui);
+    font-weight: 500;
+    transition: var(--transition);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.form-group input::placeholder {
+    color: var(--muted2);
+    font-weight: 400;
+}
+
+.form-group select {
+    padding-right: 44px;
+    cursor: pointer;
+}
+
+.form-group select option {
+    background: var(--card);
+    color: var(--text);
+}
+
+.form-group input[type="date"] {
+    color: var(--muted2);
+}
+
+.form-group input[type="date"]:not([value=""]) {
+    color: var(--text);
+}
+
+.form-group input:hover,
+.form-group select:hover {
+    border-color: var(--border-strong);
+    background: #fff;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--brand);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+
+/*=========================================================
+                CONDITIONAL FIELD GROUPS
+                Each conditional cluster keeps its own accent
+                color so "why is this field showing" reads at a
+                glance once revealed — distinct from brand gold
+                on purpose, same convention as the dark build:
+                  EV fields        → green  (Fuel = Electric)
+                  PAYD fields       → blue   (Insurance = PAYD)
+                  Financing fields  → orange (EMI checkbox)
+=========================================================*/
+
+.ev-only .label-icon {
+    color: var(--green);
+}
+
+.ev-only input,
+.ev-only select {
+    border-left: 3px solid var(--green-line);
+}
+
+.ev-only input:focus,
+.ev-only select:focus {
+    border-color: var(--green);
+    border-left: 3px solid var(--green);
+    box-shadow: 0 0 0 3px var(--green-soft);
+}
+
+.payd-only .label-icon {
+    color: var(--info-blue);
+}
+
+.payd-only input,
+.payd-only select {
+    border-left: 3px solid var(--info-blue-line);
+}
+
+.payd-only input:focus,
+.payd-only select:focus {
+    border-color: var(--info-blue);
+    border-left: 3px solid var(--info-blue);
+    box-shadow: 0 0 0 3px var(--info-blue-soft);
+}
+
+.financing-only .label-icon {
+    color: var(--orange);
+}
+
+.financing-only input,
+.financing-only select {
+    border-left: 3px solid var(--orange-line);
+}
+
+.financing-only input:focus,
+.financing-only select:focus {
+    border-color: var(--orange);
+    border-left: 3px solid var(--orange);
+    box-shadow: 0 0 0 3px var(--orange-soft);
+}
+
+
+/*=========================================================
+                    HELPER NOTE / HINT
+=========================================================*/
+
+.helper-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--card2);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.helper-note i {
+    color: var(--brand-dark);
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 8px;
+    color: var(--muted2);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.hint i {
+    color: var(--green);
+    font-size: 11px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+
+/*=========================================================
+                    ACTION BAR
+=========================================================*/
+
+.action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.ghost-btn {
+    height: 50px;
+    padding: 0 26px;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ghost-btn:hover {
+    background: var(--card2);
+    color: var(--text);
+    border-color: var(--border-strong);
+}
+
+.primary-btn {
+    height: 50px;
+    padding: 0 30px;
+    border-radius: var(--radius-sm);
+    background: var(--brand-gradient);
+    border: none;
+    color: #241A00;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 24px rgba(232,175,18,.28);
+}
+
+.primary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px rgba(232,175,18,.36);
+}
+
+.primary-btn:active {
+    transform: translateY(-1px);
+}
+
+.btn-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(0,0,0,.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #241A00;
+    flex-shrink: 0;
+    transition: var(--transition);
+}
+
+.primary-btn:hover .btn-icon {
+    transform: translateX(2px);
+}
+
+
+/*=========================================================
+                    FINANCE CHECKBOX
+=========================================================*/
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--brand);
+}
+
+
+/*=========================================================
+                    RESPONSIVE — GLOBAL PASS
+=========================================================*/
+
+@media (max-width: 860px) {
+    .content {
+        margin-left: 0;
+        padding: 20px 18px 52px;
+    }
+
+    .form-section { padding: 26px 22px; }
+    .form-grid { grid-template-columns: 1fr; }
+
+    .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ghost-btn,
+    .primary-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .page-header .page-header-right { margin-left: 0; }
+    .hero-text h1 { font-size: 22px; }
+    .hero-steps { display: none; }
+    .form-section { padding: 20px 16px; }
+}
+
+/* Add to add-vehicle.css */
+.usage-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.usage-card { position: relative; display: flex; cursor: pointer; }
+.usage-card input {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer;
+}
+.usage-card-body {
+  display: flex; flex-direction: column; flex: 1; gap: 4px;
+  padding: 16px; border: 1.5px solid #DFE6EF; border-radius: 14px;
+  background: #fff; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.usage-icon {
+  display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 6px;
+  border-radius: 10px; background: rgba(9, 35, 66, .07); color: #092342; font-size: 14px;
+}
+.usage-card-body strong { font-size: 14px; font-weight: 700; color: #172033; }
+.usage-card-body small  { font-size: 12px; line-height: 1.35; color: #59677D; }
+.usage-card:hover .usage-card-body { border-color: #B8C4D4; }
+.usage-card input:checked + .usage-card-body {
+  border-color: #092342; background: rgba(9, 35, 66, .04);
+  box-shadow: 0 0 0 3px rgba(9, 35, 66, .10);
+}
+.usage-card input:checked + .usage-card-body .usage-icon { background: #092342; color: #fff; }
+.usage-card input:focus-visible + .usage-card-body { outline: 2px solid #092342; outline-offset: 2px; }
+.usage-details { margin-top: 20px; }
+@media (max-width: 900px) { .usage-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .usage-options { grid-template-columns: 1fr; } }

@@ -1,0 +1,1369 @@
+/*=========================================================
+                    REVLO CARE™  (service.php)
+                    LIGHT THEME — v2
+                    (built on the same light system as the
+                    dashboard, Pulse, and Drive rebuilds)
+
+                    Ported onto the same light canvas: soft-blue
+                    page, white cards, the dashboard's
+                    --shadow-card / --shadow-hover recipe,
+                    --text-primary/secondary/tertiary type scale.
+
+                    Brand identity is UNCHANGED — Care keeps its
+                    own deep jade/emerald (#10B981), distinct from
+                    the status green (#25D366) used for "On Track"
+                    pills and health-good states — that distinction
+                    from the dark build is preserved exactly, it's
+                    just being read on white now instead of navy.
+
+                    IMPORTANT — this file is self-contained on
+                    purpose. service.php currently also loads
+                    vehicle-log.css after this file, and since both
+                    files define a :root with the same variable
+                    names (--bg, --card, --text, etc.), the one
+                    loaded LAST silently wins — that's what flipped
+                    this page's background light before this
+                    rewrite even happened. That <link> to
+                    vehicle-log.css looks like a leftover from an
+                    earlier version of this page (nothing in
+                    service.php's markup uses a Pulse-specific
+                    class) — worth removing it from the <head> so
+                    Care's styling isn't at the mercy of whatever
+                    Pulse's CSS happens to contain later. This file
+                    is written to look correct either way, but
+                    removing the stray link is the real fix.
+
+                    Structural markup is untouched — this file only
+                    changes color/surface/shadow tokens.
+
+                    v2 FIX — hero spacing: .care-left p had no
+                    bottom margin, so .add-btn (its very next
+                    sibling in the markup) rendered flush against
+                    the paragraph text. Fixed by giving the
+                    paragraph breathing room below it (see
+                    .care-left p margin-bottom).
+=========================================================*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+
+    /* ── Canvas / surfaces — same scale as the dashboard ── */
+    --bg:      #F3F6FA;
+    --bg-deep: #EDF2F8;
+    --card:    #FFFFFF;
+    --card2:   #F8FAFC;
+    --card3:   #F1F5F9;
+    --border:        #DFE6EF;
+    --border-soft:   #EAF0F6;
+    --border-strong: #CDD7E4;
+
+    /* ── Text ── */
+    --text:  #172033;
+    --muted: #59677D;
+    --muted2:#8794A8;
+
+    /* ── Brand — Care's identity color: deep jade/emerald ──
+       Kept distinct from --green (the status color used for
+       "On Track" pills, health-good states, etc.) — same rule
+       as the dark build, just reading on white now. */
+
+    --brand-green:      #10B981;
+    --brand-green-dark: #0C9468;
+    --brand-green-soft: #34D9A0;
+
+    --brand-gradient:      linear-gradient(135deg, var(--brand-green), var(--brand-green-soft));
+    --brand-gradient-dark: linear-gradient(135deg, var(--brand-green-dark), var(--brand-green));
+
+    --brand-soft: rgba(16,185,129,.10);
+    --brand-line: rgba(16,185,129,.26);
+
+    /* Card-surface tints — same recipe as the dashboard/Pulse/
+       Drive: diagonal wash into ~8-10% of the theme color. */
+    --tint-green:  linear-gradient(148deg, #FFFFFF 0%, #E9FBF3 60%, #DFF7EC 100%);
+    --tint-orange: linear-gradient(148deg, #FFFFFF 0%, #FFF5E6 60%, #FFEDD4 100%);
+    --tint-purple: linear-gradient(148deg, #FFFFFF 0%, #F1EEFF 60%, #E8E2FF 100%);
+    --tint-neutral:linear-gradient(148deg, #FFFFFF 0%, #F4F7FB 60%, #EEF2F8 100%);
+
+    --glow-green: radial-gradient(circle at 100% 0%, rgba(16,185,129,.10), transparent 55%);
+
+    /* Status colors — NOT brand colors, same convention as
+       Pulse/Drive: green = good/on-track, orange = due soon,
+       red = overdue/short, purple = cost/spend accent only. */
+    --green:      #16A34A;
+    --green-soft: #EFFCF3;
+    --green-line: rgba(22,163,74,.22);
+
+    --orange:      #D97706;
+    --orange-soft: #FFFBEB;
+    --orange-line: rgba(217,119,6,.24);
+
+    --red:      #DC2626;
+    --red-soft: #FEF2F2;
+    --red-line: rgba(220,38,38,.22);
+
+    --purple:      #7C3AED;
+    --purple-soft: #F5F3FF;
+
+    /* Shadows — identical recipe to the dashboard so Care's cards
+       sit at the same visual depth as every other page. */
+    --shadow-card:
+        0 2px 5px rgba(15, 23, 42, .025),
+        0 10px 28px rgba(15, 23, 42, .045);
+    --shadow-hover:
+        0 6px 12px rgba(15, 23, 42, .035),
+        0 18px 38px rgba(15, 23, 42, .075);
+    --shadow-deep:
+        0 18px 50px rgba(15, 23, 42, .13);
+
+    --font-ui:   "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, monospace;
+}
+
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR TOKEN FALLBACKS
+
+   Same gap as Pulse and Drive: sidebar.css needs a token set
+   (--bg-sidebar, --text-on-dark, --space-*, --radius-*,
+   --shadow-xl, --z-sidebar, --weight-*, etc.) that no page's
+   own CSS defines. Defined here so Care's sidebar renders
+   correctly on its own, independent of load order or whatever
+   else is linked in the <head>.
+   ───────────────────────────────────────────────────────── */
+:root {
+    --z-sidebar:  1000;
+    --z-dropdown: 1100;
+
+    --bg-sidebar: linear-gradient(180deg, #0A274A 0%, #09213E 55%, #081F39 100%);
+    --text-on-dark: #FFFFFF;
+
+    --sidebar-width: 290px;
+
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-7: 28px;
+
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+
+    --transition:      220ms;
+    --transition-fast: 150ms;
+    --ease-standard: cubic-bezier(.2,.8,.2,1);
+
+    --success: #22C55E;
+
+    --text-xs: 9px;
+    --text-sm: 11px;
+
+    --weight-regular:  400;
+    --weight-medium:   500;
+    --weight-semibold: 600;
+    --weight-bold:     700;
+
+    --revlo-blue:       #2563EB;
+    --revlo-blue-light: #60A5FA;
+    --revlo-blue-soft:  #EEF5FF;
+
+    --border-light:  #EAF0F6;
+    --border-strong: #CDD7E4;
+
+    --shadow-xl: 0 18px 50px rgba(15,23,42,.13);
+
+    --bg-surface-hover: #F1F5F9;
+    --bg-surface-soft:  #F8FAFC;
+    --text-primary:   var(--text);
+    --text-tertiary:  var(--muted2);
+
+    --overlay-dark: rgba(6,20,38,.48);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    overflow-x: hidden;
+}
+
+
+/*=========================================================
+                    CONTENT
+=========================================================*/
+
+.content {
+    margin-left: 290px;
+    padding: 45px;
+    min-height: 100vh;
+    position: relative;
+}
+
+@media (max-width: 900px) {
+    .content {
+        margin-left: 0;
+        padding: 24px 18px;
+    }
+}
+
+
+/*=========================================================
+                    AMBIENT
+                    Same restraint move as Pulse/Drive — full-
+                    strength blurred orbs read as a stain on
+                    white, kept here as a very faint corner
+                    warmth instead of the dark build's glow.
+=========================================================*/
+
+.ambient {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .05;
+}
+
+.orb-1 { width: 380px; height: 380px; background: var(--brand-green);      top: -140px; right: -120px; }
+.orb-2 { width: 300px; height: 300px; background: var(--brand-green-soft); bottom: 10%;  left: -120px; }
+.orb-3 { width: 240px; height: 240px; background: var(--purple);           bottom: 30%;  right: 15%;   }
+
+
+/*=========================================================
+                    HERO
+=========================================================*/
+
+.care-hero {
+    position: relative;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 50px;
+    background:
+        var(--glow-green),
+        linear-gradient(145deg, #FFFFFF 0%, #FBFCFE 60%, #EEFBF5 100%);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    margin-bottom: 45px;
+    gap: 40px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+}
+
+.care-hero::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+
+    height: 4px;
+
+    background: var(--brand-gradient);
+}
+
+.care-left {
+    max-width: 700px;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-line);
+    color: #0A7A56;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.care-left h1 {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    margin-bottom: 18px;
+    color: var(--text);
+}
+
+.care-left p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 560px;
+    /* FIX: this paragraph is immediately followed by .add-btn
+       in the markup — without bottom margin the button sat
+       flush against the text. */
+    margin-bottom: 32px;
+}
+
+.care-right {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+.hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 18px;
+}
+
+.add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 28px;
+    border-radius: 16px;
+    background: var(--brand-gradient);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14.5px;
+    transition: .3s;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px rgba(16,185,129,.24);
+}
+
+.add-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(16,185,129,.32);
+}
+
+.add-btn:active {
+    transform: translateY(-2px);
+}
+
+.hero-stat {
+    text-align: right;
+    padding: 20px 26px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #08130F, #0C1D17);
+    border: 1px solid rgba(16,185,129,.35);
+    box-shadow: 0 16px 34px rgba(16,185,129,.22);
+}
+
+.hero-stat strong {
+    display: block;
+    font-size: 32px;
+    color: #fff;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #6EEBBE, var(--brand-green-soft));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-stat span {
+    display: block;
+    color: rgba(255,255,255,.55);
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+    .care-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 32px;
+        gap: 26px;
+    }
+    .care-left h1 { font-size: 30px; }
+    .care-left p { margin-bottom: 26px; }
+    .care-right { width: 100%; }
+    .hero-actions { align-items: stretch; }
+    .hero-stat { text-align: left; width: 100%; }
+    .add-btn { justify-content: center; }
+}
+
+
+/*=========================================================
+                    SECTIONS
+=========================================================*/
+
+.garage-section {
+    margin-top: 50px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    gap: 16px;
+}
+
+.section-header h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -.01em;
+}
+
+.section-header p {
+    margin-top: 6px;
+    color: var(--muted2);
+    font-size: 13px;
+}
+
+
+/*=========================================================
+                CARE SUMMARY CARDS
+                Each icon keeps its own hue (health = status
+                green, service = brand green, reminder =
+                orange, cost = purple) — same as the dark
+                build — now as a visible tint wash on the card
+                itself too, matching the dashboard's metric-
+                card convention, not just the icon chip.
+=========================================================*/
+
+.care-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.care-stat-card {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.care-stat-card::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 3px;
+
+    opacity: .85;
+}
+
+.care-stat-card:nth-child(1) { background: var(--tint-green);  border-color: var(--green-line); }
+.care-stat-card:nth-child(1)::after { background: var(--green); }
+
+.care-stat-card:nth-child(2) { background: var(--tint-green);  border-color: var(--brand-line); }
+.care-stat-card:nth-child(2)::after { background: var(--brand-gradient); }
+
+.care-stat-card:nth-child(3) { background: var(--tint-orange); border-color: var(--orange-line); }
+.care-stat-card:nth-child(3)::after { background: var(--orange); }
+
+.care-stat-card:nth-child(4) { background: var(--tint-purple); border-color: rgba(124,58,237,.18); }
+.care-stat-card:nth-child(4)::after { background: var(--purple); }
+
+.care-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+}
+
+.care-stat-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(15,23,42,.10);
+}
+
+.care-stat-icon i {
+    font-size: 21px;
+}
+
+.care-stat-icon.health   { background: #fff; }
+.care-stat-icon.health i { color: var(--green); }
+
+.care-stat-icon.service   { background: #fff; }
+.care-stat-icon.service i { color: var(--brand-green); }
+
+.care-stat-icon.reminder   { background: #fff; }
+.care-stat-icon.reminder i { color: var(--orange); }
+
+.care-stat-icon.cost   { background: #fff; }
+.care-stat-icon.cost i { color: var(--purple); }
+
+.care-stat-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.care-stat-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted2);
+    margin-bottom: 9px;
+    letter-spacing: .02em;
+}
+
+.care-stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+.care-stat-subtitle {
+    font-size: 12.5px;
+    color: var(--muted2);
+}
+
+@media (max-width: 1200px) {
+    .care-stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 700px) {
+    .care-stats-grid { grid-template-columns: 1fr; }
+}
+
+
+/*=========================================================
+                UPCOMING MAINTENANCE
+=========================================================*/
+
+.maintenance-card {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+}
+
+.maintenance-card::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+
+    height: 3px;
+
+    background: var(--brand-gradient);
+    opacity: .85;
+}
+
+.maintenance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.maintenance-label {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--brand-green);
+    font-weight: 700;
+}
+
+.maintenance-header h3 {
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.maintenance-status {
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--brand-soft);
+    color: var(--brand-green-dark);
+}
+
+.maintenance-status.good {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.maintenance-status.due {
+    background: var(--orange-soft);
+    color: var(--orange);
+}
+
+.maintenance-progress {
+    width: 100%;
+    height: 12px;
+    background: var(--card2);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.maintenance-progress-fill {
+    width: 0;
+    height: 100%;
+    background: var(--brand-gradient);
+    transition: .4s;
+}
+
+.maintenance-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.maintenance-item {
+    background: var(--card2);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.maintenance-item span {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted2);
+}
+
+.maintenance-item strong {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+@media (max-width: 900px) {
+    .maintenance-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+    .maintenance-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .maintenance-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/*=========================================================
+                    SERVICE HISTORY
+=========================================================*/
+
+.service-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.history-card {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+    cursor: pointer;
+}
+
+.history-card::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    width: 3px;
+
+    background: var(--brand-gradient);
+}
+
+.history-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--brand-line);
+    box-shadow: var(--shadow-hover);
+}
+
+.history-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.history-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: var(--brand-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 18px rgba(16,185,129,.26);
+}
+
+.history-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.history-body h3 {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.history-body p {
+    color: var(--muted2);
+    font-size: 13px;
+}
+
+.history-right {
+    display: flex;
+    gap: 40px;
+}
+
+.history-right div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: right;
+}
+
+.history-right span {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted2);
+}
+
+.history-right strong {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.history-view-btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 11px;
+    background: var(--brand-gradient);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .25s ease;
+    white-space: nowrap;
+}
+
+.history-view-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(16,185,129,.26);
+}
+
+/* Empty state */
+
+.history-empty {
+    background: var(--card2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 20px;
+    padding: 56px 30px;
+    text-align: center;
+}
+
+.history-empty i {
+    font-size: 2.2rem;
+    color: var(--brand-green);
+    margin-bottom: 16px;
+    display: block;
+}
+
+.history-empty h3 {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.history-empty p {
+    color: var(--muted2);
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .history-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .history-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .history-right div {
+        text-align: left;
+    }
+}
+
+
+/*=========================================================
+                MAINTENANCE TIPS
+=========================================================*/
+
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.tip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    box-shadow: var(--shadow-card);
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.tip-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--brand-line);
+    box-shadow: var(--shadow-hover);
+}
+
+.tip-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    background: var(--brand-soft);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.tip-icon i {
+    color: var(--brand-green);
+    font-size: 20px;
+}
+
+.tip-content h3 {
+    color: var(--text);
+    font-size: 16.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.tip-content p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 13.5px;
+}
+
+@media (max-width: 1100px) {
+    .tips-grid { grid-template-columns: 1fr; }
+}
+
+
+/*=========================================================
+                REVLO CARE CTA
+                Kept as the one full-saturation block on the
+                page — same nav-weight treatment reserved for
+                primary actions/headline stats throughout this
+                rebuild, appropriate here since it's a genuine
+                upsell moment.
+=========================================================*/
+
+.care-cta {
+    position: relative;
+
+    margin-top: 50px;
+    background: var(--brand-gradient);
+    border-radius: 28px;
+    padding: 46px 50px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+    overflow: hidden;
+    box-shadow: 0 20px 44px rgba(16,185,129,.26);
+}
+
+.care-cta::before {
+    content: "";
+
+    position: absolute;
+    right: -120px;
+    top: -120px;
+
+    width: 320px;
+    height: 320px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.14);
+    filter: blur(60px);
+}
+
+.cta-content {
+    position: relative;
+    z-index: 2;
+}
+
+.cta-content span {
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: .9;
+}
+
+.cta-content h2 {
+    margin: 12px 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+}
+
+.cta-content p {
+    max-width: 620px;
+    line-height: 1.75;
+    opacity: .92;
+    font-size: 14.5px;
+}
+
+.cta-button {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+.cta-button a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    padding: 15px 28px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--brand-green-dark);
+    font-weight: 700;
+    font-size: 14px;
+    transition: .3s;
+    white-space: nowrap;
+}
+
+.cta-button a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.16);
+}
+
+@media (max-width: 1100px) {
+    .care-cta {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .care-cta {
+        padding: 32px 26px;
+    }
+    .cta-content h2 {
+        font-size: 22px;
+    }
+}
+
+
+/*=========================================================
+                    FOOTER NOTE
+=========================================================*/
+
+.care-footer {
+    margin-top: 42px;
+    text-align: center;
+    color: var(--muted2);
+    line-height: 1.8;
+    font-size: 13.5px;
+    padding-bottom: 40px;
+}
+
+
+/*=========================================================
+                SERVICE DETAILS MODAL
+=========================================================*/
+
+.service-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.45);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 30px;
+}
+
+.service-modal.active {
+    display: flex;
+}
+
+.service-modal-content {
+    position: relative;
+
+    width: 100%;
+    max-width: 720px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: var(--shadow-deep);
+    overflow: hidden;
+}
+
+.service-modal-content::before {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+
+    height: 4px;
+
+    background: var(--brand-gradient);
+}
+
+.service-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--card2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: .25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+
+.service-modal-close:hover {
+    background: var(--brand-green);
+    border-color: var(--brand-green);
+    color: #fff;
+}
+
+.service-modal-content h2 {
+    color: var(--text);
+    margin-bottom: 26px;
+    padding-right: 40px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.modal-item {
+    background: var(--card2);
+    border: 1px solid var(--border-soft);
+    border-radius: 15px;
+    padding: 17px;
+}
+
+.modal-item span {
+    display: block;
+    color: var(--muted2);
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.modal-item strong {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.modal-notes {
+    margin-top: 12px;
+}
+
+.modal-notes h3 {
+    color: var(--text);
+    margin: 16px 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.modal-notes p {
+    color: var(--muted);
+    line-height: 1.6;
+    background: var(--card2);
+    border: 1px solid var(--border-soft);
+    border-radius: 13px;
+    padding: 13px 15px;
+    font-size: 13.5px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.modal-actions #deleteServiceBtn {
+    background: var(--red);
+    box-shadow: none;
+}
+
+.modal-actions #deleteServiceBtn:hover {
+    box-shadow: 0 8px 18px rgba(220,38,38,.24);
+}
+
+@media (max-width: 768px) {
+    .service-modal-content { padding: 24px; }
+    .modal-grid { grid-template-columns: 1fr; }
+    .modal-actions { flex-direction: column; }
+}
+
+
+/*=========================================================
+                    YOUR VEHICLES (FLEET)
+=========================================================*/
+
+.vehicle-fleet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.vehicle-fleet-card {
+    position: relative;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    cursor: pointer;
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+    box-shadow: var(--shadow-card);
+}
+
+.vehicle-fleet-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--brand-line);
+    box-shadow: var(--shadow-hover);
+}
+
+.vehicle-fleet-card.active {
+    border-color: var(--brand-green);
+    background: linear-gradient(145deg, var(--tint-green), #fff);
+    box-shadow: 0 0 0 1px rgba(16,185,129,.30), var(--shadow-card);
+}
+
+.vfc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.vfc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: var(--brand-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.vfc-icon i {
+    color: var(--brand-green);
+    font-size: 18px;
+}
+
+.vfc-active-badge {
+    padding: 6px 13px;
+    background: var(--green-soft);
+    color: var(--green);
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.vehicle-fleet-card h3 {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.vfc-reg {
+    color: var(--muted2);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    margin-bottom: 15px;
+}
+
+.vfc-meta {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.vfc-meta span {
+    padding: 6px 11px;
+    background: var(--card2);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.vfc-service {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.vfc-service span {
+    font-size: 11px;
+    color: var(--muted2);
+}
+
+.vfc-service strong {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Empty state */
+
+.vehicle-fleet-empty {
+    grid-column: 1 / -1;
+    background: var(--card2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 20px;
+    padding: 56px 30px;
+    text-align: center;
+}
+
+.vehicle-fleet-empty i {
+    font-size: 2.2rem;
+    color: var(--brand-green);
+    margin-bottom: 16px;
+    display: block;
+}
+
+.vehicle-fleet-empty h3 {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.vehicle-fleet-empty p {
+    color: var(--muted2);
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .vehicle-fleet-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/*=========================================================
+                    RESPONSIVE — GLOBAL PASS
+=========================================================*/
+
+@media (max-width: 640px) {
+    .content {
+        padding: 18px 14px;
+    }
+    .section-header h2 {
+        font-size: 19px;
+    }
+    .maintenance-card,
+    .service-modal-content {
+        padding: 22px;
+    }
+}

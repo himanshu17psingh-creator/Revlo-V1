@@ -1,0 +1,650 @@
+/*==========================================================
+    PRICING SECTION — FINAL
+    Replaces ALL previous pricing CSS (delete the old rules,
+    including .popular, .trust-item, .pricing-trust, .trial-badge).
+==========================================================*/
+
+.pricing-section{
+    position:relative;
+    padding:120px 0;
+    background:
+        radial-gradient(650px 420px at 92% 0%, rgba(37,99,235,.05), transparent 68%),
+        #F7FAFF;
+    overflow:hidden;
+}
+
+.pricing-section .container{
+    position:relative;
+    z-index:2;
+}
+
+/*==================================
+    HEADER
+==================================*/
+
+.pricing-section .section-header{
+    max-width:640px;
+    margin:0 auto 64px;
+    text-align:center;
+}
+
+.pricing-section .section-tag{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 20px;
+    border-radius:999px;
+    background:rgba(37,99,235,.08);
+    border:1px solid rgba(37,99,235,.16);
+    color:#2563EB;
+    font-family:var(--font-mono);
+    font-size:.76rem;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+}
+
+.pricing-section h2{
+    margin:24px 0 16px;
+    font-family:var(--font-display);
+    font-size:3.4rem;
+    font-weight:400;
+    line-height:1.1;
+    color:var(--ink);
+}
+
+.pricing-section .section-header p{
+    margin:0;
+    font-family:var(--font-body);
+    font-size:1.05rem;
+    line-height:1.7;
+    color:var(--ink-soft);
+}
+
+/*==================================
+    BILLING TOGGLE
+==================================*/
+
+.billing-toggle{
+    display:inline-flex;
+    gap:4px;
+    margin-top:32px;
+    padding:5px;
+    background:#ffffff;
+    border:1px solid rgba(37,99,235,.14);
+    border-radius:999px;
+}
+
+.billing-btn{
+    padding:11px 28px;
+    border:none;
+    border-radius:999px;
+    background:transparent;
+    color:var(--ink-soft);
+    font-family:var(--font-body);
+    font-size:.92rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .25s ease, color .25s ease;
+}
+
+.billing-btn.is-active{
+    background:#2563EB;
+    color:#ffffff;
+}
+
+.pricing-section[data-billing="monthly"] .price-block[data-billing="yearly"],
+.pricing-section[data-billing="yearly"] .price-block[data-billing="monthly"]{
+    display:none;
+}
+
+/*==================================
+    GRID
+==================================*/
+
+.pricing-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+    align-items:stretch;
+}
+
+/*==================================
+    CARD
+==================================*/
+
+.pricing-card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    padding:36px 32px;
+    background:#ffffff;
+    border:1px solid rgba(26,21,18,.08);
+    border-radius:24px;
+    box-shadow:0 12px 32px rgba(15,23,42,.05);
+    transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.pricing-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(37,99,235,.2);
+    box-shadow:0 24px 50px rgba(37,99,235,.12);
+}
+
+.plan-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:28px;
+}
+
+.plan-name{
+    padding:7px 14px;
+    border-radius:999px;
+    background:rgba(37,99,235,.08);
+    color:#2563EB;
+    font-family:var(--font-body);
+    font-size:.78rem;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+}
+
+.plan-tag{
+    padding:7px 14px;
+    border-radius:999px;
+    background:#ffffff;
+    color:#2563EB;
+    font-family:var(--font-body);
+    font-size:.7rem;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+}
+
+/*==================================
+    PRICE
+==================================*/
+
+.price-area{
+    min-height:104px;
+}
+
+.price-was-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+}
+
+.price-was{
+    font-family:var(--font-body);
+    font-size:1.05rem;
+    color:var(--ink-soft);
+    text-decoration:line-through;
+    opacity:.75;
+}
+
+.offer-badge{
+    padding:4px 10px;
+    border-radius:999px;
+    background:rgba(34,197,94,.14);
+    color:#15803D;
+    font-family:var(--font-body);
+    font-size:.68rem;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+}
+
+.pricing-section .price{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+}
+
+.price-value{
+    font-family:var(--font-display);
+    font-size:3.4rem;
+    line-height:1;
+    color:var(--ink);
+}
+
+.price-value--text{
+    font-size:2.8rem;
+}
+
+.price-duration{
+    margin-bottom:8px;
+    font-family:var(--font-body);
+    font-size:.95rem;
+    color:var(--ink-soft);
+}
+
+.plan-description{
+    min-height:3.4em;
+    margin:18px 0 0;
+    font-family:var(--font-body);
+    font-size:.95rem;
+    line-height:1.7;
+    color:var(--ink-soft);
+}
+
+/*==================================
+    FEATURES
+==================================*/
+
+.feature-list{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    margin:26px 0 32px;
+    padding:26px 0 0;
+    list-style:none;
+    border-top:1px solid rgba(26,21,18,.08);
+}
+
+.feature-list li{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-family:var(--font-body);
+    font-size:.95rem;
+    line-height:1.5;
+    color:var(--ink);
+}
+
+.feature-list li::before{
+    content:"\2713";
+    width:20px;
+    height:20px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:rgba(37,99,235,.1);
+    color:#2563EB;
+    font-size:.68rem;
+    font-weight:700;
+}
+
+/*==================================
+    FOOTER + BUTTONS
+==================================*/
+
+.pricing-footer{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+}
+
+.pricing-footer .btn{
+    width:100%;
+    justify-content:center;
+    padding:15px 24px;
+    border-radius:14px;
+    font-family:inherit;
+    font-size:.95rem;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/*==================================
+    GOLD (FEATURED)
+==================================*/
+
+.featured-price{
+    background:
+        radial-gradient(circle at 70% 0%, rgba(147,197,253,.25), transparent 45%),
+        linear-gradient(135deg, #1D4ED8 0%, #2563EB 55%, #3B82F6 100%);
+    border:none;
+    color:#ffffff;
+    transform:scale(1.03);
+    box-shadow:0 30px 70px rgba(37,99,235,.28);
+}
+
+.featured-price:hover{
+    transform:translateY(-6px) scale(1.03);
+    box-shadow:0 38px 80px rgba(37,99,235,.36);
+}
+
+.featured-price .plan-name{
+    background:rgba(255,255,255,.18);
+    color:#ffffff;
+}
+
+.featured-price .price-was{
+    color:rgba(255,255,255,.75);
+}
+
+.featured-price .offer-badge{
+    background:rgba(255,255,255,.2);
+    color:#ffffff;
+}
+
+.featured-price .price-value{
+    color:#ffffff;
+}
+
+.featured-price .price-duration,
+.featured-price .plan-description{
+    color:rgba(255,255,255,.85);
+}
+
+.featured-price .feature-list{
+    border-top-color:rgba(255,255,255,.2);
+}
+
+.featured-price .feature-list li{
+    color:#ffffff;
+}
+
+.featured-price .feature-list li::before{
+    background:rgba(255,255,255,.2);
+    color:#ffffff;
+}
+
+.featured-price .pricing-footer .btn{
+    background:#ffffff;
+    color:#2563EB;
+    border:none;
+}
+
+.featured-price .pricing-footer .btn:hover{
+    background:#EFF6FF;
+}
+
+/*==================================
+    SEATS
+==================================*/
+
+.seats-bar{
+    height:6px;
+    border-radius:999px;
+    background:rgba(255,255,255,.22);
+    overflow:hidden;
+}
+
+.seats-bar span{
+    display:block;
+    height:100%;
+    border-radius:999px;
+    background:#ffffff;
+}
+
+.seats-text{
+    margin:0;
+    font-family:var(--font-body);
+    font-size:.88rem;
+    text-align:center;
+    color:rgba(255,255,255,.9);
+}
+
+.seats-meter .seats-text{
+    margin-top:10px;
+}
+
+/*==================================
+    ASSURANCE + FINE PRINT
+==================================*/
+
+.pricing-assurance{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px 36px;
+    margin:56px 0 0;
+    padding:0;
+    list-style:none;
+}
+
+.pricing-assurance li{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--font-body);
+    font-size:.92rem;
+    font-weight:500;
+    color:var(--ink);
+}
+
+.pricing-assurance li::before{
+    content:"\2713";
+    color:#22C55E;
+    font-weight:700;
+}
+
+.pricing-fineprint{
+    max-width:620px;
+    margin:18px auto 0;
+    text-align:center;
+    font-family:var(--font-body);
+    font-size:.82rem;
+    line-height:1.6;
+    color:var(--ink-soft);
+}
+
+/*==================================
+    FLEET ENQUIRY DIALOG
+==================================*/
+
+.fleet-dialog{
+    width:min(600px, calc(100% - 32px));
+    max-height:calc(100vh - 32px);
+    padding:0;
+    border:none;
+    border-radius:24px;
+    background:#ffffff;
+    color:var(--ink);
+    box-shadow:0 40px 100px rgba(15,23,42,.35);
+    overflow:auto;
+}
+
+.fleet-dialog::backdrop{
+    background:rgba(15,23,42,.55);
+    backdrop-filter:blur(3px);
+}
+
+.fleet-form{
+    position:relative;
+    padding:38px;
+}
+
+.fleet-form h3{
+    margin:0 0 6px;
+    font-family:var(--font-display);
+    font-size:1.9rem;
+    font-weight:400;
+    color:var(--ink);
+}
+
+.fleet-sub{
+    margin:0 0 24px;
+    font-family:var(--font-body);
+    color:var(--ink-soft);
+}
+
+.fleet-close{
+    position:absolute;
+    top:16px;
+    right:18px;
+    width:36px;
+    height:36px;
+    border:none;
+    border-radius:50%;
+    background:rgba(37,99,235,.08);
+    color:#2563EB;
+    font-size:1.4rem;
+    line-height:1;
+    cursor:pointer;
+}
+
+.fleet-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+
+.fleet-field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.fleet-field span{
+    font-family:var(--font-body);
+    font-size:.82rem;
+    font-weight:600;
+    color:var(--ink);
+}
+
+.fleet-field input,
+.fleet-field select{
+    width:100%;
+    padding:13px 14px;
+    border:1px solid rgba(26,21,18,.14);
+    border-radius:12px;
+    background:#ffffff;
+    font-family:var(--font-body);
+    font-size:.95rem;
+    color:var(--ink);
+    transition:border-color .2s ease, box-shadow .2s ease;
+}
+
+.fleet-field input:focus,
+.fleet-field select:focus{
+    outline:none;
+    border-color:#2563EB;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+}
+
+.fleet-hp{
+    position:absolute;
+    left:-9999px;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+}
+
+.fleet-consent{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:18px;
+    font-family:var(--font-body);
+    font-size:.85rem;
+    line-height:1.6;
+    color:var(--ink-soft);
+}
+
+.fleet-consent input{
+    margin-top:4px;
+    accent-color:#2563EB;
+}
+
+.fleet-consent a{
+    color:#2563EB;
+    text-decoration:underline;
+}
+
+.fleet-status{
+    min-height:22px;
+    margin:14px 0 0;
+    font-family:var(--font-body);
+    font-size:.9rem;
+}
+
+.fleet-status.is-ok{ color:#15803D; }
+.fleet-status.is-error{ color:#DC2626; }
+
+.fleet-submit{
+    width:100%;
+    justify-content:center;
+    margin-top:6px;
+    padding:15px 24px;
+    border-radius:14px;
+    font-size:.95rem;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.fleet-submit:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+/*==================================
+    RESPONSIVE
+==================================*/
+
+@media(max-width:1100px){
+    .pricing-grid{
+        grid-template-columns:1fr;
+        max-width:480px;
+        margin:0 auto;
+    }
+
+    .featured-price{
+        transform:none;
+    }
+
+    .featured-price:hover{
+        transform:translateY(-6px);
+    }
+
+    .plan-description{
+        min-height:0;
+    }
+}
+
+@media(max-width:768px){
+    .pricing-section{
+        padding:90px 0;
+    }
+
+    .pricing-section h2{
+        font-size:2.6rem;
+    }
+
+    .pricing-section .section-header{
+        margin-bottom:48px;
+    }
+
+    .fleet-form{
+        padding:28px 22px;
+    }
+
+    .fleet-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:480px){
+    .pricing-section{
+        padding:72px 0;
+    }
+
+    .pricing-section h2{
+        font-size:2.1rem;
+    }
+
+    .pricing-card{
+        padding:28px 22px;
+    }
+
+    .price-value{
+        font-size:2.9rem;
+    }
+
+    .billing-toggle{
+        width:100%;
+    }
+
+    .billing-btn{
+        flex:1;
+        padding:11px 10px;
+    }
+}

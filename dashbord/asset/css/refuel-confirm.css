@@ -1,0 +1,975 @@
+/* =========================================================
+   REVLO — REFUEL CONFIRMATION
+   Post-payment confirmation page
+   ---------------------------------------------------------
+   Light theme — matched to refuel.css's production visual
+   layer (Revlo light foundation, blue primary system).
+   ========================================================= */
+
+/* =========================================================
+   01. DESIGN TOKENS
+   ========================================================= */
+
+:root {
+    --rc-bg: #F5F8FC;
+    --rc-card: #FFFFFF;
+    --rc-card-2: #F8FAFC;
+
+    --rc-border: #DCE4EF;
+    --rc-border-soft: #E8EEF5;
+    --rc-border-strong: #CBD7E6;
+
+    --rc-text: #0F172A;
+    --rc-text-strong: #111827;
+    --rc-muted: #475569;
+    --rc-muted-2: #64748B;
+    --rc-placeholder: #94A3B8;
+
+    --rc-blue: #2563EB;
+    --rc-blue-dark: #1D4ED8;
+    --rc-blue-soft: #3B82F6;
+    --rc-blue-glow: #0EA5E9;
+
+    --rc-green: #16A34A;
+    --rc-green-dark: #15803D;
+    --rc-green-soft: #22C55E;
+
+    --rc-yellow: #D97706;
+    --rc-yellow-soft: #F59E0B;
+
+    --brand-red: #DC2626;
+    --brand-orange: #F97316;
+
+    --rc-radius-sm: 10px;
+    --rc-radius-md: 14px;
+    --rc-radius-lg: 20px;
+    --rc-radius-xl: 24px;
+
+    --rc-shadow:
+        0 24px 65px rgba(15, 23, 42, 0.08),
+        0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+
+/* =========================================================
+   02. PAGE FOUNDATION
+   ========================================================= */
+
+.refuel-confirm-page {
+    position: relative;
+
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px 20px 60px;
+
+    background:
+        radial-gradient(
+            circle at 8% 0%,
+            rgba(37, 99, 235, 0.05),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 92% 12%,
+            rgba(14, 165, 233, 0.04),
+            transparent 27%
+        ),
+        var(--rc-bg);
+    color: var(--rc-text);
+
+    font-family: "Outfit", sans-serif;
+
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+
+    overflow: hidden;
+}
+
+
+/* Ambient background */
+
+.refuel-confirm-page::before {
+    content: "";
+
+    position: fixed;
+
+    width: 420px;
+    height: 420px;
+
+    top: -170px;
+    right: -120px;
+
+    border-radius: 50%;
+
+    background: rgba(37, 99, 235, 0.10);
+
+    filter: blur(100px);
+
+    pointer-events: none;
+}
+
+
+.refuel-confirm-page::after {
+    content: "";
+
+    position: fixed;
+
+    width: 300px;
+    height: 300px;
+
+    left: -130px;
+    bottom: -90px;
+
+    border-radius: 50%;
+
+    background: rgba(14, 165, 233, 0.07);
+
+    filter: blur(90px);
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   03. CONFIRMATION CARD
+   ========================================================= */
+
+.refuel-confirm {
+    position: relative;
+    z-index: 1;
+
+    width: min(560px, 100%);
+
+    padding: 34px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.99),
+            rgba(248, 250, 252, 0.99)
+        );
+
+    border: 1px solid var(--rc-border);
+
+    border-radius: var(--rc-radius-xl);
+
+    box-shadow: var(--rc-shadow);
+
+    overflow: hidden;
+}
+
+
+/* Small blue top accent */
+
+.refuel-confirm::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 34px;
+
+    width: 80px;
+    height: 2px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(
+            90deg,
+            var(--rc-blue),
+            var(--rc-blue-glow)
+        );
+
+    box-shadow:
+        0 0 12px rgba(37, 99, 235, 0.30);
+}
+
+
+/* =========================================================
+   04. HEADER
+   ========================================================= */
+
+.refuel-confirm h2 {
+    margin: 0;
+
+    color: var(--rc-text-strong);
+
+    font-size: 28px;
+    font-weight: 800;
+
+    line-height: 1.2;
+
+    letter-spacing: -0.6px;
+}
+
+
+.refuel-confirm .subtitle {
+    margin: 8px 0 0;
+
+    color: var(--rc-muted);
+
+    font-size: 14px;
+    font-weight: 400;
+
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   05. PAYMENT SUMMARY
+   ========================================================= */
+
+.payment-summary {
+    margin-top: 26px;
+
+    padding: 4px;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+}
+
+
+.payment-summary p {
+    min-height: 88px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    margin: 0;
+
+    padding: 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #FFFFFF 0%,
+            #F8FBFF 100%
+        );
+
+    border: 1px solid var(--rc-border);
+
+    border-radius: var(--rc-radius-md);
+
+    color: var(--rc-muted);
+
+    font-size: 12px;
+
+    line-height: 1.45;
+}
+
+
+.payment-summary p:first-child {
+    border-color: #BFDBFE;
+}
+
+
+.payment-summary p:last-child {
+    border-color: #BBF7D0;
+}
+
+
+.payment-summary strong {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: var(--rc-muted-2);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.9px;
+
+    text-transform: uppercase;
+}
+
+
+.payment-summary p:first-child strong {
+    color: var(--rc-blue-dark);
+}
+
+
+.payment-summary p:last-child strong {
+    color: var(--rc-green-dark);
+}
+
+
+/* Highlight amount */
+
+.payment-summary p:last-child {
+    color: var(--rc-text-strong);
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   06. CONFIRM FORM
+   ========================================================= */
+
+.confirm-form {
+    margin-top: 26px;
+}
+
+
+.confirm-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 9px;
+
+    color: var(--rc-text-strong);
+
+    font-size: 14px;
+    font-weight: 650;
+}
+
+
+.confirm-form label::before {
+    content: "⛽";
+
+    width: 29px;
+    height: 29px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: #ECFDF3;
+
+    border: 1px solid #BBF7D0;
+
+    font-size: 12px;
+}
+
+
+.confirm-form .optional {
+    color: var(--rc-muted-2);
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   07. LITRES INPUT
+   ========================================================= */
+
+.confirm-form input[type="number"] {
+    width: 100%;
+
+    min-height: 54px;
+
+    padding: 14px 16px;
+
+    background: var(--rc-card-2);
+
+    border: 1px solid var(--rc-border);
+
+    border-radius: var(--rc-radius-md);
+
+    outline: none;
+
+    color: var(--rc-text-strong);
+
+    font-family: inherit;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    appearance: textfield;
+    -moz-appearance: textfield;
+
+    box-shadow:
+        inset 0 1px 1px rgba(15, 23, 42, 0.015);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+
+.confirm-form input[type="number"]::-webkit-inner-spin-button,
+.confirm-form input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+
+    -webkit-appearance: none;
+}
+
+
+.confirm-form input::placeholder {
+    color: var(--rc-placeholder);
+
+    opacity: 1;
+}
+
+
+.confirm-form input:hover {
+    border-color: #C7D4E5;
+
+    background: #FFFFFF;
+}
+
+
+.confirm-form input:focus {
+    border-color: rgba(37, 99, 235, 0.70);
+
+    background: #FFFFFF;
+
+    box-shadow:
+        0 0 0 4px rgba(37, 99, 235, 0.09),
+        0 8px 22px rgba(37, 99, 235, 0.06);
+}
+
+
+/* =========================================================
+   08. ACTIONS
+   ========================================================= */
+
+.confirm-actions {
+    display: grid;
+
+    grid-template-columns: 1fr 120px;
+
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+
+.confirm-actions .btn {
+    min-height: 52px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 18px;
+
+    border-radius: 14px;
+
+    border: none;
+
+    font-family: inherit;
+
+    font-size: 14px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* Primary — matches the refuel page's blue primary action */
+
+.confirm-actions .btn.primary {
+    position: relative;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--rc-blue),
+            var(--rc-blue-glow)
+        );
+
+    color: #FFFFFF;
+
+    box-shadow:
+        0 12px 28px rgba(37, 99, 235, 0.20);
+}
+
+
+.confirm-actions .btn.primary::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: -120%;
+
+    width: 70%;
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.35),
+            transparent
+        );
+
+    transform: skewX(-18deg);
+
+    transition: left 0.55s ease;
+
+    pointer-events: none;
+}
+
+
+.confirm-actions .btn.primary:hover::before {
+    left: 140%;
+}
+
+
+.confirm-actions .btn.primary:hover {
+    transform: translateY(-2px);
+
+    filter: brightness(1.03);
+
+    box-shadow:
+        0 16px 34px rgba(37, 99, 235, 0.26);
+}
+
+
+.confirm-actions .btn.primary:active {
+    transform: translateY(0);
+
+    box-shadow:
+        0 8px 20px rgba(37, 99, 235, 0.18);
+}
+
+
+/* Ghost / Skip */
+
+.confirm-actions .btn.ghost {
+    background: var(--rc-card-2);
+
+    border: 1px solid var(--rc-border);
+
+    color: var(--rc-muted);
+}
+
+
+.confirm-actions .btn.ghost:hover {
+    transform: translateY(-2px);
+
+    background: #FFFFFF;
+
+    border-color: #C7D4E5;
+
+    color: var(--rc-text-strong);
+}
+
+
+.confirm-actions .btn.ghost:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   09. NOTE
+   ========================================================= */
+
+.refuel-confirm .note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    margin: 15px 2px 0;
+
+    color: var(--rc-muted-2);
+
+    font-size: 12px;
+
+    line-height: 1.55;
+}
+
+
+.refuel-confirm .note::before {
+    content: "i";
+
+    flex-shrink: 0;
+
+    width: 17px;
+    height: 17px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 1px;
+
+    border: 1px solid rgba(37, 99, 235, 0.30);
+
+    border-radius: 50%;
+
+    color: var(--rc-blue);
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   10. FOCUS / ACCESSIBILITY
+   ========================================================= */
+
+.confirm-actions .btn:focus-visible {
+    outline: 2px solid var(--rc-blue);
+
+    outline-offset: 3px;
+}
+
+
+.confirm-form input:focus-visible {
+    outline: none;
+}
+
+
+/* =========================================================
+   11. DISABLED / SAVING
+   ========================================================= */
+
+.confirm-actions .btn:disabled {
+    opacity: 0.65;
+
+    cursor: wait;
+
+    transform: none;
+
+    box-shadow: none;
+}
+
+
+.confirm-actions .btn.primary.is-saving {
+    pointer-events: none;
+
+    cursor: wait;
+
+    opacity: 0.75;
+}
+
+
+/* =========================================================
+   12. RESPONSIVE — TABLET
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .refuel-confirm-page {
+        align-items: flex-start;
+
+        padding-top: 32px;
+    }
+
+
+    .refuel-confirm {
+        width: min(560px, 100%);
+    }
+
+}
+
+
+/* =========================================================
+   13. RESPONSIVE — MOBILE
+   ========================================================= */
+
+@media (max-width: 560px) {
+
+    .refuel-confirm-page {
+        min-height: 100svh;
+
+        padding:
+            22px
+            12px
+            36px;
+    }
+
+
+    .refuel-confirm {
+        padding:
+            26px
+            18px
+            22px;
+
+        border-radius: 21px;
+    }
+
+
+    .refuel-confirm::before {
+        left: 20px;
+
+        width: 62px;
+    }
+
+
+    .refuel-confirm h2 {
+        font-size: 23px;
+
+        letter-spacing: -0.4px;
+    }
+
+
+    .refuel-confirm .subtitle {
+        margin-top: 7px;
+
+        font-size: 12px;
+    }
+
+
+    /* Summary becomes vertical */
+
+    .payment-summary {
+        grid-template-columns: 1fr;
+
+        gap: 8px;
+
+        margin-top: 21px;
+    }
+
+
+    .payment-summary p {
+        min-height: 70px;
+
+        padding: 13px 14px;
+    }
+
+
+    .payment-summary p:last-child {
+        font-size: 17px;
+    }
+
+
+    /* Form */
+
+    .confirm-form {
+        margin-top: 21px;
+    }
+
+
+    .confirm-form label {
+        font-size: 13px;
+    }
+
+
+    .confirm-form input[type="number"] {
+        min-height: 55px;
+
+        font-size: 16px;
+    }
+
+
+    /* Actions stack */
+
+    .confirm-actions {
+        grid-template-columns: 1fr;
+
+        gap: 9px;
+
+        margin-top: 16px;
+    }
+
+
+    .confirm-actions .btn {
+        min-height: 54px;
+    }
+
+
+    /* Put Skip second but make it easy to tap */
+
+    .confirm-actions .btn.ghost {
+        min-height: 48px;
+    }
+
+
+    .refuel-confirm .note {
+        margin-top: 13px;
+
+        font-size: 11px;
+    }
+
+}
+
+
+/* =========================================================
+   14. SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .refuel-confirm-page {
+        padding:
+            16px
+            9px
+            28px;
+    }
+
+
+    .refuel-confirm {
+        padding:
+            23px
+            15px
+            19px;
+    }
+
+
+    .refuel-confirm h2 {
+        font-size: 21px;
+    }
+
+
+    .payment-summary p {
+        min-height: 66px;
+    }
+
+
+    .confirm-form input[type="number"] {
+        min-height: 52px;
+    }
+
+}
+
+
+/* =========================================================
+   15. REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* for the trial */
+/* =========================================================
+   16. DASHBOARD LAYOUT INTEGRATION
+   ========================================================= */
+
+/*
+   refuel-confirm.php uses the existing dashboard/content
+   structure rather than .refuel-confirm-page.
+
+   This centers the confirmation card inside the available
+   dashboard content area.
+*/
+
+.dashboard:has(.refuel-confirm) .content {
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px 24px 60px;
+
+    position: relative;
+
+    overflow: hidden;
+}
+
+
+/* Keep the card itself from inheriting dashboard alignment */
+
+.dashboard:has(.refuel-confirm) .refuel-confirm {
+    margin: 0 auto;
+}
+
+
+/* =========================================================
+   17. DESKTOP CONTENT WIDTH
+   ========================================================= */
+
+@media (min-width: 901px) {
+
+    .dashboard:has(.refuel-confirm) .content {
+        padding-left: 40px;
+        padding-right: 40px;
+    }
+
+}
+
+
+/* =========================================================
+   18. MOBILE DASHBOARD INTEGRATION
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .dashboard:has(.refuel-confirm) .content {
+        min-height: 100svh;
+
+        padding:
+            24px
+            14px
+            40px;
+
+        align-items: center;
+    }
+
+}
+
+/* =========================================================
+   19. FINAL CONFIRMATION POLISH
+   ========================================================= */
+
+.refuel-confirm {
+    padding-top: 30px;
+    padding-bottom: 28px;
+}
+
+
+/* Payment summary slightly more compact */
+
+.payment-summary {
+    margin-top: 22px;
+}
+
+
+.payment-summary p {
+    min-height: 78px;
+}
+
+
+/* Bring the litres section closer to the summary */
+
+.confirm-form {
+    margin-top: 22px;
+}
+
+
+/* Standard Revlo field height */
+
+.confirm-form input[type="number"] {
+    min-height: 56px;
+
+    padding: 14px 16px;
+}
+
+
+/* Slightly tighter actions */
+
+.confirm-actions {
+    margin-top: 17px;
+}
+
+
+/* Note closer to the actions */
+
+.refuel-confirm .note {
+    margin-top: 12px;
+}

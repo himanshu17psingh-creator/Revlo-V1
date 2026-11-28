@@ -1,0 +1,215 @@
+/* ═══════════════════════════════════════════════════════════
+   REVLO — css/vehicle-documents.css
+   Document manager modal (Documents / Insurance / Gallery).
+   Self-contained — falls back to sane defaults if the app's
+   CSS custom properties (--border, --text-2 etc.) aren't set,
+   so this doesn't depend on garage.css load order.
+   ═══════════════════════════════════════════════════════════ */
+
+.doc-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 16, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 1rem;
+}
+
+.doc-modal-overlay.hidden {
+    display: none;
+}
+
+.doc-modal-box {
+    width: 100%;
+    max-width: 480px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg, #0e1624);
+    border: 1px solid var(--border, #232a3d);
+    border-radius: 14px;
+    padding: 1.5rem;
+    font-family: var(--font-ui, 'Outfit', sans-serif);
+    color: var(--text-1, #f2f4f8);
+}
+
+.doc-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.doc-modal-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.doc-modal-close {
+    background: transparent;
+    border: none;
+    color: var(--text-2, #9aa4ba);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0.25rem;
+}
+
+.doc-modal-close:hover {
+    color: var(--text-1, #f2f4f8);
+}
+
+.doc-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.doc-type-select {
+    flex: 1 1 140px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border, #232a3d);
+    color: var(--text-1, #f2f4f8);
+    border-radius: 8px;
+    padding: 0.5rem 0.6rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+
+.doc-choose-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border, #232a3d);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--text-2, #9aa4ba);
+    white-space: nowrap;
+}
+
+.doc-choose-btn:hover {
+    color: var(--text-1, #f2f4f8);
+}
+
+.doc-file-name {
+    flex: 1 1 100%;
+    font-size: 0.78rem;
+    color: var(--text-2, #9aa4ba);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.doc-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--red, #e63946);
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+.doc-upload-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.doc-modal-hint {
+    font-size: 0.72rem;
+    color: var(--text-2, #6b7284);
+    margin: 0 0 0.75rem;
+}
+
+.doc-modal-status {
+    font-size: 0.8rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+}
+
+.doc-modal-status.hidden {
+    display: none;
+}
+
+.doc-modal-status.success {
+    background: rgba(46, 196, 113, 0.12);
+    color: #2ec471;
+}
+
+.doc-modal-status.error {
+    background: rgba(230, 57, 70, 0.12);
+    color: #e63946;
+}
+
+.doc-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border, #232a3d);
+}
+
+.doc-list-loading,
+.doc-list-empty {
+    font-size: 0.85rem;
+    color: var(--text-2, #6b7284);
+    text-align: center;
+    padding: 1rem 0;
+    margin: 0;
+}
+
+.doc-list-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border, #232a3d);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    text-decoration: none;
+    color: inherit;
+}
+
+.doc-list-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.doc-list-item i:first-child {
+    font-size: 1rem;
+    color: var(--text-2, #9aa4ba);
+}
+
+.doc-list-item-meta {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.doc-list-item-type {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.doc-list-item-date {
+    font-size: 0.72rem;
+    color: var(--text-2, #6b7284);
+}
+
+.doc-list-item-open {
+    font-size: 0.75rem;
+    color: var(--text-2, #6b7284);
+}
