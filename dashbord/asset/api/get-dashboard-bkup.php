@@ -16,7 +16,7 @@
      byte-for-byte unchanged from v3.9.
    ═══════════════════════════════════════════════════════════ */
 
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 error_reporting(E_ALL);
 ini_set('log_errors', 1);
 
@@ -165,8 +165,10 @@ while ($row = $allRes->fetch_assoc()) {
  */
  $rStmt = $conn->prepare("
     SELECT id, fuel_cost, fuel_price, fuel_liters, fuel_unit, odometer_km,
-           fill_reference,
+
+            fill_reference, battery_start_pct, battery_end_pct,
            DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
+        
     FROM refuels
     WHERE vehicle_id = ? AND user_id = ?
     ORDER BY created_at DESC, id DESC
@@ -185,6 +187,8 @@ while ($row = $rRes->fetch_assoc()) {
         "fuelUnit"      => $row['fuel_unit'] ?? 'liter',
         "odometerKm"    => $row['odometer_km']    !== null ? (float)$row['odometer_km']    : null,
         "fillReference" => $row['fill_reference'] !== null ? (float)$row['fill_reference'] : null,
+        "batteryStartPct" => $row['battery_start_pct'] !== null ? (int)$row['battery_start_pct'] : null,
+        "batteryEndPct"   => $row['battery_end_pct']   !== null ? (int)$row['battery_end_pct']   : null,
         "createdAt"     => $row['created_at']
     ];
 }
@@ -340,6 +344,11 @@ $pollutionExpiry = $vehicle['pollution_expiry'] ?? null;
  $rentFrequency     = $vehicle['rent_frequency']     ?? 'daily';
 
 
+ $batteryKwh = ($energyUnit === 'kwh' && $vehicle['tank_capacity'] !== null)
+    ? (float)$vehicle['tank_capacity']
+    : null;
+
+
 
  $metrics = calculateMetrics(
     $refuels,
@@ -362,10 +371,16 @@ $pollutionExpiry = $vehicle['pollution_expiry'] ?? null;
     $vehicleTypeStr,
     $vehicleCategory,
 
-    $vehicle['claimed_mileage'] !== null
+        $vehicle['claimed_mileage'] !== null
         ? (float)$vehicle['claimed_mileage']
-        : null
+        : null,
+    $batteryKwh
 );
+
+//     $vehicle['claimed_mileage'] !== null
+//         ? (float)$vehicle['claimed_mileage']
+//         : null
+// );
 
 
 

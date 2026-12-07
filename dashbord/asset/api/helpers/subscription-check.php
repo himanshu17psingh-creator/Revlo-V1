@@ -84,7 +84,6 @@ function getUserAccessStatus(mysqli $conn, int $user_id): array {
 }
 // for the limit vehicles 
 /* ── Vehicle quota: one place that answers "can this user add a vehicle?" ── */
-
 function revloVehicleQuota(mysqli $conn, int $user_id): array {
 
     $access = getUserAccessStatus($conn, $user_id);

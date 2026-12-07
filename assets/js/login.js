@@ -89,17 +89,9 @@ async function verifyOTP() {
 
     const data = await res.json();
 
-    
     if (data.success) {
-  if (data.redirect) {
-    window.location.href = data.redirect;
-  } else {
-    showError('error-msg-otp', 'Login successful, but destination was not provided.');
-    btn.textContent = 'Login';
-    btn.disabled = false;
-  }
-}
-     else {
+      window.location.href = 'dashbord/asset/dashboard.php';
+    } else {
       showError('error-msg-otp', data.message || 'Login failed.');
       btn.textContent = 'Login';
       btn.disabled = false;

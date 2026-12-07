@@ -967,7 +967,7 @@ $goldTakenPct   = round((($goldSeatsTotal - $goldSeatsLeft) / $goldSeatsTotal) *
     <!-- Fleet enquiry -->
     <dialog class="fleet-dialog" id="fleetDialog" aria-labelledby="fleetTitle">
         <form class="fleet-form" id="fleetForm" method="post"
-              action="<?= BASE_URL ?>/dashbord/asset/api/fleet-enquires.php" novalidate>
+              action="<?= BASE_URL ?>/api/fleet-enquiry.php" novalidate>
             <button type="button" class="fleet-close" data-fleet-close aria-label="Close">&times;</button>
 
             <h3 id="fleetTitle">Tell us about your fleet</h3>

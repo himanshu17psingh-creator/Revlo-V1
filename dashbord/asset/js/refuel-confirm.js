@@ -73,30 +73,9 @@
     }, 2000);
   });
 
-//   /*  POST PAYMENT CONFIRM */
-//   window.skipConfirm = function () {
-//     window.location.href = "dashboard.php";
-//   };
-
-// })();
   /*  POST PAYMENT CONFIRM */
   window.skipConfirm = function () {
     window.location.href = "dashboard.php";
   };
-
-  const confirmBtn = document.getElementById("confirmRefuelBtn");
-  const quantityInput = document.getElementById("correctedFuelQuantity");
-
-  confirmBtn?.addEventListener("click", () => {
-    if (!quantityInput || quantityInput.value.trim() === "") {
-      alert("Please check the fuel quantity.");
-      return;
-    }
-
-    confirmBtn.disabled = true;
-    confirmBtn.textContent = "Continuing...";
-
-    window.location.href = "dashboard.php";
-  });
 
 })();

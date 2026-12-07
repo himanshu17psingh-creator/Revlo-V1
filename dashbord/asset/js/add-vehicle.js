@@ -415,23 +415,6 @@ function updateInterestPreview() {
     }
 
     const formData = new FormData(form);
-    // for the fleet csrf validation
-
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-
-if (!csrfToken) {
-    alert("Security token missing. Please refresh the page and try again.");
-    if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnHTML;
-    }
-    return;
-}
-
-formData.append("csrf_token", csrfToken);
-
-
-    // end bar 
 
     fetch("api/add-vehicle.php", {
       method: "POST",

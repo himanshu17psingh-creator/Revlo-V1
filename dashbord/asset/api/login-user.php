@@ -21,7 +21,6 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../../../db_connect.php';
 require_once __DIR__ . '/helpers/subscription-check.php';
 require_once __DIR__ . '/helpers/auth.php';
-require_once __DIR__ . '/helpers/workspace.php';
 
 
 /*
@@ -187,16 +186,6 @@ revloSetUserSession(
     (string) $userName
 );
 
-// Load workspaces available to this user.
-$userWorkspaces = revloGetAvailableWorkspaces(
-    $conn,
-    (int) $userId
-);
-
-// Start with the Individual Workspace by default.
-$_SESSION['available_workspaces'] = $userWorkspaces;
-$_SESSION['active_workspace_type'] = 'individual';
-$_SESSION['active_workspace_id'] = (int) $userId;
 
 /*
 |--------------------------------------------------------------------------
@@ -250,65 +239,9 @@ if (!$persistentLoginCreated) {
 |--------------------------------------------------------------------------
 */
 
-
-
-/*
-|--------------------------------------------------------------------------
-| Determine the first destination after login
-|--------------------------------------------------------------------------
-*/
-
-$vehicleCount = 0;
-
-$countStmt = $conn->prepare(
-    "SELECT COUNT(*) FROM vehicles WHERE user_id = ?"
-);
-
-if (!$countStmt) {
-    error_log('REVLO login: vehicle count query failed: ' . $conn->error);
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unable to determine your account setup.'
-    ]);
-
-    exit;
-}
-
-$countStmt->bind_param("i", $userId);
-$countStmt->execute();
-$countStmt->bind_result($vehicleCount);
-$countStmt->fetch();
-$countStmt->close();
-
-
-
-
-// Decide where the user should go after login.
-if (count($userWorkspaces) > 1) {
-
-    // User has multiple workspaces.
-    $redirect = 'dashbord/asset/workspace-select.php';
-
-} else {
-
-    // User has only one workspace.
-    $redirect = ((int) $vehicleCount > 0)
-        ? 'dashbord/asset/dashboard.php'
-        : 'dashbord/asset/onboarding.php';
-}
-    
-
-/*
-|--------------------------------------------------------------------------
-| Login successful
-|--------------------------------------------------------------------------
-*/
-
 echo json_encode([
-    'success'  => true,
-    'message'  => 'Login successful.',
-    'redirect' => $redirect
+    'success' => true,
+    'message' => 'Login successful.'
 ]);
 
 exit;

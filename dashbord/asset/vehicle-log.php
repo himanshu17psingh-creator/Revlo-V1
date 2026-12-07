@@ -82,9 +82,26 @@ $user = $result->fetch_assoc();
     <div class="orb orb-3"></div>
 </div>
 
+
+
+
+
+
 <?php include __DIR__ . '/sidebar.php'; ?>
 
+<!-- <header class="mobile-topbar">
+    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn"
+            aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+    </button>
 
+    <span class="mobile-topbar-title">Pulse™</span>
+
+    <a href="dashboard.php" class="mobile-back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Dashboard</span>
+    </a>
+</header> -->
 
 <main class="content">
 

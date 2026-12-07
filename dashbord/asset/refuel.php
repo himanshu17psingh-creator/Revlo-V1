@@ -107,145 +107,61 @@ function rf_fetch_all(mysqli $conn, string $sql, string $types = '', ...$params)
    repair the session.
 ========================================================= */
 
-
-
-/* =========================================================
-   ACTIVE VEHICLE — WORKSPACE AWARE
-========================================================= */
-
-$userId = (int) $_SESSION['user_id'];
-
-$workspaceType = $_SESSION['active_workspace_type'] ?? 'individual';
-$workspaceId = (int) ($_SESSION['active_workspace_id'] ?? $userId);
-
-$activeVehicleSessionKey =
-    'active_vehicle_id_' . $workspaceType . '_' . $workspaceId;
-
-$sessionVehicleId = (int) (
-    $_SESSION[$activeVehicleSessionKey] ?? 0
-);
+$userId           = (int)$_SESSION['user_id'];
+$sessionVehicleId = isset($_SESSION['active_vehicle_id']) ? (int)$_SESSION['active_vehicle_id'] : 0;
 
 $dbError = false;
 $vehicle = null;
 
-/* Validate active workspace and retrieve its vehicles. */
-
-if ($workspaceType === 'individual' && $workspaceId === $userId) {
-
-    $vehicleSql = "
-        SELECT
-            v.id,
-            v.name,
-            v.reg_no,
-            v.fuel_type,
-            v.tank_capacity,
-            ft.code AS fuel_code
-        FROM vehicles v
-        LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
-        WHERE v.user_id = ?
-        ORDER BY v.created_at ASC
-    ";
-
-    $vehicleParams = [$userId];
-    $vehicleTypes = 'i';
-
-} elseif ($workspaceType === 'organisation' && $workspaceId > 0) {
-
-    $vehicleSql = "
-        SELECT
-            v.id,
-            v.name,
-            v.reg_no,
-            v.fuel_type,
-            v.tank_capacity,
-            ft.code AS fuel_code
-        FROM fleet_organization_vehicles fov
-        INNER JOIN vehicles v ON v.id = fov.vehicle_id
-        LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
-        INNER JOIN fleet_organizations fo
-            ON fo.id = fov.organization_id
-        WHERE fov.organization_id = ?
-          AND fov.status = 'active'
-          AND fo.created_by_user_id = ?
-          AND fo.status = 'active'
-        ORDER BY v.created_at ASC
-    ";
-
-    $vehicleParams = [$workspaceId, $userId];
-    $vehicleTypes = 'ii';
-
-} else {
-
-    $vehicleSql = null;
-    $vehicleParams = [];
-    $vehicleTypes = '';
-}
-
-/* Load vehicles belonging to the active workspace. */
-
-$workspaceVehicles = [];
-
-if ($vehicleSql !== null) {
-
-    $workspaceVehicles = rf_fetch_all(
+if ($sessionVehicleId > 0) {
+    $rows = rf_fetch_all(
         $conn,
-        $vehicleSql,
-        $vehicleTypes,
-        ...$vehicleParams
+        'SELECT v.id, v.name, v.reg_no, v.fuel_type, v.tank_capacity, ft.code AS fuel_code
+         FROM vehicles v
+         LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
+         WHERE v.id = ? AND v.user_id = ? LIMIT 1',
+        // 'SELECT id, name, reg_no, fuel_type, tank_capacity FROM vehicles WHERE id = ? AND user_id = ? LIMIT 1',
+        'ii',
+        $sessionVehicleId,
+        $userId
     );
-
-    if ($workspaceVehicles === null) {
+    if ($rows === null) {
         $dbError = true;
-        $workspaceVehicles = [];
-    }
-
-} else {
-    $dbError = true;
-}
-
-/* Find the selected vehicle within this workspace. */
-
-if (!$dbError && $sessionVehicleId > 0) {
-
-    foreach ($workspaceVehicles as $row) {
-
-        if ((int) $row['id'] === $sessionVehicleId) {
-            $vehicle = $row;
-            break;
-        }
+    } else {
+        $vehicle = $rows[0] ?? null;
     }
 }
 
-/* Fall back to the first vehicle in this workspace. */
-
-if (!$vehicle && !$dbError && !empty($workspaceVehicles)) {
-    $vehicle = $workspaceVehicles[0];
-}
-
-/* Update workspace-specific active vehicle session. */
-
-$vehicleId = $vehicle ? (int) $vehicle['id'] : null;
-
-if (!$dbError && $vehicleId !== ($sessionVehicleId ?: null)) {
-
-    $_SESSION[$activeVehicleSessionKey] = $vehicleId;
-
-    if ($workspaceType === 'individual') {
-        $_SESSION['active_vehicle_id'] = $vehicleId;
+if (!$vehicle && !$dbError) {
+    $rows = rf_fetch_all(
+        $conn,
+        'SELECT v.id, v.name, v.reg_no, v.fuel_type, v.tank_capacity, ft.code AS fuel_code
+         FROM vehicles v
+          LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
+          WHERE v.user_id = ? ORDER BY v.created_at ASC LIMIT 1',
+        // 'SELECT id, name, reg_no, fuel_type, tank_capacity FROM vehicles WHERE user_id = ? ORDER BY created_at ASC LIMIT 1',
+        'i',
+        $userId
+    );
+    if ($rows === null) {
+        $dbError = true;
+    } else {
+        $vehicle = $rows[0] ?? null;
     }
 }
 
-$vehicleName = $vehicle['name'] ?? null;
-$vehicleReg = $vehicle['reg_no'] ?? null;
+$vehicleId       = $vehicle ? (int)$vehicle['id'] : null;
+$vehicleName     = $vehicle['name'] ?? null;
+$vehicleReg      = $vehicle['reg_no'] ?? null;
 $vehicleFuelType = $vehicle['fuel_type'] ?? null;
 
 $isEv = (($vehicle['fuel_code'] ?? $vehicle['fuel_type'] ?? null) === 'electric');
 
-$tankCapacity = (
-    $vehicle && $vehicle['tank_capacity'] !== null
-)
-    ? (float) $vehicle['tank_capacity']
-    : null;
+$tankCapacity    = ($vehicle && $vehicle['tank_capacity'] !== null) ? (float)$vehicle['tank_capacity'] : null;
+
+if (!$dbError && $vehicleId !== ($sessionVehicleId ?: null)) {
+    $_SESSION['active_vehicle_id'] = $vehicleId;
+}
 
 /** 'form' | 'empty' | 'error' */
 $view = $dbError ? 'error' : ($vehicleId ? 'form' : 'empty');
@@ -344,21 +260,12 @@ if ($view === 'form') {
     // "≈ X L" hint on the Full marker — only when tank capacity is known.
     $fullTankLitres = ($tankCapacity !== null && $tankCapacity > 0) ? round($tankCapacity, 1) : null;
 }
-
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-
-$csrf_token = $_SESSION['csrf_token'];
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="robots" content="noindex, nofollow">
     <!-- <title>Re-fuel | Revlo</title> -->
 

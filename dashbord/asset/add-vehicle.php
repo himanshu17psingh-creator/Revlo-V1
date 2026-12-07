@@ -21,24 +21,6 @@ if (empty($_SESSION['csrf_token'])) {
 }
 $csrf_token = $_SESSION['csrf_token'];
 
-
-// for the fleet part--10
-// Customer segment selected during onboarding.
-$allowedCustomerSegments = ['personal', 'commercial'];
-
-if (isset($_GET['segment'])) {
-    $requestedSegment = strtolower(trim($_GET['segment']));
-
-    if (in_array($requestedSegment, $allowedCustomerSegments, true)) {
-        $_SESSION['customer_segment'] = $requestedSegment;
-    }
-}
-
-$currentCustomerSegment = $_SESSION['customer_segment'] ?? 'personal';
-
-
-// end bar 
-
 $hasActiveVehicle = isset($_SESSION['active_vehicle_id']) && (int) $_SESSION['active_vehicle_id'] > 0;
 
 /* ---------- LOOKUP DATA (live from DB) ---------- */
@@ -131,13 +113,7 @@ foreach ($fuelTypes as $f) {
       <div class="hero-inner">
         <div class="hero-icon"><i class="fa-solid fa-car-side"></i></div>
         <div class="hero-text">
-          <h1>
-          <?= $currentCustomerSegment === 'commercial'
-            ? 'Add Your Commercial Vehicle'
-            : 'Add Your Personal Vehicle'
-          ?>
-         </h1>
-          <!-- <h1>Add a Vehicle</h1> -->
+          <h1>Add a Vehicle</h1>
           <p>The basics take under a minute. A few extra numbers below turn this into a real cost &amp; mileage dashboard instead of a logbook — fill in what you have now, add the rest anytime from the Vehicle Log.</p>
         </div>
         <div class="hero-steps">

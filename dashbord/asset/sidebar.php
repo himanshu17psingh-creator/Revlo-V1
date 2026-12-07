@@ -43,35 +43,20 @@ function revlo_nav_item(string $file, string $icon, string $label, string $curre
    database. No HTTP self-call, so no lost session, no wrong
    "first vehicle" fallback firing when it shouldn't. ── */
 
+   
+$_revlo_vehicles  = [];
+$_revlo_active_id = $_SESSION['active_vehicle_id'] ?? null;
 
-   $_revlo_vehicles = [];
-
-$_revlo_user_id = (int) ($_SESSION['user_id'] ?? 0);
-
-$_revlo_workspace_type = $_SESSION['active_workspace_type'] ?? 'individual';
-$_revlo_workspace_id = (int) ($_SESSION['active_workspace_id'] ?? $_revlo_user_id);
-
-$_revlo_active_key = 'active_vehicle_id_' .
-    $_revlo_workspace_type . '_' . $_revlo_workspace_id;
-
-$_revlo_active_id = $_SESSION[$_revlo_active_key] ?? null;
-
-// Individual Workspace must belong to the logged-in user.
-if (
-    $_revlo_user_id > 0 &&
-    $_revlo_workspace_type === 'individual' &&
-    $_revlo_workspace_id === $_revlo_user_id
-) {
+if (isset($_SESSION['user_id']) && isset($conn)) {
+    $_revlo_user_id = (int) $_SESSION['user_id'];
 
     $vStmt = $conn->prepare("
         SELECT
-            v.id,
-            v.name,
-            v.reg_no,
+            v.id, v.name, v.reg_no,
             ft.display_name AS fuel_type,
             vt.display_name AS type
         FROM vehicles v
-        LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
+        LEFT JOIN fuel_types    ft ON ft.id = v.fuel_type_id
         LEFT JOIN vehicle_types vt ON vt.id = v.vehicle_type_id
         WHERE v.user_id = ?
         ORDER BY v.created_at ASC
@@ -79,136 +64,33 @@ if (
 
     if ($vStmt) {
         $vStmt->bind_param("i", $_revlo_user_id);
-    }
-
-// Organisation Workspace: show only linked organisation vehicles.
-} elseif (
-    $_revlo_user_id > 0 &&
-    $_revlo_workspace_type === 'organisation' &&
-    $_revlo_workspace_id > 0
-) {
-
-    $vStmt = $conn->prepare("
-        SELECT
-            v.id,
-            v.name,
-            v.reg_no,
-            ft.display_name AS fuel_type,
-            vt.display_name AS type
-        FROM fleet_organization_vehicles fov
-        INNER JOIN vehicles v ON v.id = fov.vehicle_id
-        LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
-        LEFT JOIN vehicle_types vt ON vt.id = v.vehicle_type_id
-        INNER JOIN fleet_organizations fo
-            ON fo.id = fov.organization_id
-        WHERE fov.organization_id = ?
-          AND fov.status = 'active'
-          AND fo.created_by_user_id = ?
-          AND fo.status = 'active'
-        ORDER BY v.created_at ASC
-    ");
-
-    if ($vStmt) {
-        $vStmt->bind_param("ii", $_revlo_workspace_id, $_revlo_user_id);
-    }
-
-} else {
-    $vStmt = false;
-}
-
-// Load vehicles and validate the active vehicle.
-if ($vStmt) {
-
-    if ($vStmt->execute()) {
-
+        $vStmt->execute();
         $vRes = $vStmt->get_result();
-
         while ($row = $vRes->fetch_assoc()) {
-            $row['fuel_type'] = !empty($row['fuel_type'])
-                ? $row['fuel_type']
-                : '—';
-
-            $row['type'] = !empty($row['type'])
-                ? $row['type']
-                : '—';
-
+            $row['fuel_type'] = !empty($row['fuel_type']) ? $row['fuel_type'] : '—';
+            $row['type']      = !empty($row['type'])      ? $row['type']      : '—';
             $_revlo_vehicles[] = $row;
         }
+        $vStmt->close();
     }
-
-    $vStmt->close();
-}
-
-// Check whether the active vehicle belongs to this workspace.
-$_revlo_active_valid = false;
-
-foreach ($_revlo_vehicles as $v) {
-    if ((int) $v['id'] === (int) $_revlo_active_id) {
-        $_revlo_active_valid = true;
-        break;
-    }
-}
-
-// If no valid active vehicle exists, use the first vehicle.
-if (!$_revlo_active_valid && !empty($_revlo_vehicles)) {
-
-    $_revlo_active_id = (int) $_revlo_vehicles[0]['id'];
-
-    $_SESSION[$_revlo_active_key] = $_revlo_active_id;
-
-    if ($_revlo_workspace_type === 'individual') {
-        $_SESSION['active_vehicle_id'] = $_revlo_active_id;
-    }
-}
-
-   
-// $_revlo_vehicles  = [];
-// $_revlo_active_id = $_SESSION['active_vehicle_id'] ?? null;
-
-// if (isset($_SESSION['user_id']) && isset($conn)) {
-//     $_revlo_user_id = (int) $_SESSION['user_id'];
-
-//     $vStmt = $conn->prepare("
-//         SELECT
-//             v.id, v.name, v.reg_no,
-//             ft.display_name AS fuel_type,
-//             vt.display_name AS type
-//         FROM vehicles v
-//         LEFT JOIN fuel_types    ft ON ft.id = v.fuel_type_id
-//         LEFT JOIN vehicle_types vt ON vt.id = v.vehicle_type_id
-//         WHERE v.user_id = ?
-//         ORDER BY v.created_at ASC
-//     ");
-
-//     if ($vStmt) {
-//         $vStmt->bind_param("i", $_revlo_user_id);
-//         $vStmt->execute();
-//         $vRes = $vStmt->get_result();
-//         while ($row = $vRes->fetch_assoc()) {
-//             $row['fuel_type'] = !empty($row['fuel_type']) ? $row['fuel_type'] : '—';
-//             $row['type']      = !empty($row['type'])      ? $row['type']      : '—';
-//             $_revlo_vehicles[] = $row;
-//         }
-//         $vStmt->close();
-//     }
 
     /* Trust the session value ONLY if it actually points at one
        of this user's vehicles. Otherwise fall back to the first
        vehicle by created_at — same rule vehicle-log.php and
        get-dashboard-data.php already use, so every page agrees. */
 
-//     $_revlo_active_valid = false;
-//     foreach ($_revlo_vehicles as $v) {
-//         if ((int)$v['id'] === (int)$_revlo_active_id) {
-//             $_revlo_active_valid = true;
-//             break;
-//         }
-//     }
+    $_revlo_active_valid = false;
+    foreach ($_revlo_vehicles as $v) {
+        if ((int)$v['id'] === (int)$_revlo_active_id) {
+            $_revlo_active_valid = true;
+            break;
+        }
+    }
 
-//     if (!$_revlo_active_valid && !empty($_revlo_vehicles)) {
-//         $_revlo_active_id = $_revlo_vehicles[0]['id'];
-//     }
-// }
+    if (!$_revlo_active_valid && !empty($_revlo_vehicles)) {
+        $_revlo_active_id = $_revlo_vehicles[0]['id'];
+    }
+}
 
 /* Active vehicle name/type for the pill */
 $_revlo_pill_name = '—';

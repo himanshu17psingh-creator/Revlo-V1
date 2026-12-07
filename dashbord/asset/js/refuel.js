@@ -695,58 +695,23 @@ document.addEventListener("DOMContentLoaded", () => {
    
   }
 
-
-
-async function saveFill(payload, { keepalive = false } = {}) {
-
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-
-    if (!csrfToken) {
-        throw new Error("Security token missing. Please refresh the page and try again.");
-    }
-
+  async function saveFill(payload, { keepalive = false } = {}) {
     const res = await fetch(SAVE_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": csrfToken
-        },
-        credentials: "include",
-        keepalive: keepalive,
-        body: JSON.stringify(payload)
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      keepalive: keepalive,
+      body: JSON.stringify(payload)
     });
-
     if (!res.ok) {
-        throw new Error("The server couldn't save this fill (error " + res.status + "). Please try again.");
+      throw new Error("The server couldn't save this fill (error " + res.status + "). Please try again.");
     }
-
     const data = await res.json();
-
     if (!data.success) {
-        throw new Error(data.message || "Failed to save refuel");
+      throw new Error(data.message || "Failed to save refuel");
     }
-
     return data;
-}
-
-
-  // async function saveFill(payload, { keepalive = false } = {}) {
-  //   const res = await fetch(SAVE_URL, {
-  //     method: "POST",
-  //     headers: { "Content-Type": "application/json" },
-  //     credentials: "include",
-  //     keepalive: keepalive,
-  //     body: JSON.stringify(payload)
-  //   });
-  //   if (!res.ok) {
-  //     throw new Error("The server couldn't save this fill (error " + res.status + "). Please try again.");
-  //   }
-  //   const data = await res.json();
-  //   if (!data.success) {
-  //     throw new Error(data.message || "Failed to save refuel");
-  //   }
-  //   return data;
-  // }
+  }
 
   /* Saving with NO payment step (skipped / declined / camera trouble).
      The fill is logged and the user goes straight to the confirm page. */
@@ -763,41 +728,16 @@ async function saveFill(payload, { keepalive = false } = {}) {
 
 
 
-  // function saveWithoutPaying(paymentMethod = "upi") {
-  //   if (isSaving) return;
-  //   isSaving = true;
-
-  //   payBtn.disabled = true;
-  //   payBtn.innerText = "Saving...";
-
-  //   saveFill(collectPayload(newClientRef(), paymentMethod))
-    
-  //     .then(() => { window.location.href = CONFIRM_URL; })
-  //     .catch(err => {
-  //       isSaving = false;
-  //       alert(err instanceof TypeError
-  //         ? "Couldn't reach the server. Check your connection and try again."
-  //         : err.message);
-  //       payBtn.disabled = false;
-  //       payBtn.innerText = "Continue to Pay";
-  //     });
-  // }
-
-function saveWithoutPaying(paymentMethod = "upi") {
+  function saveWithoutPaying(paymentMethod = "upi") {
     if (isSaving) return;
     isSaving = true;
 
     payBtn.disabled = true;
     payBtn.innerText = "Saving...";
 
-    // Create and retain a unique reference for this refuel
-    const ref = newClientRef();
-    const payload = collectPayload(ref, paymentMethod);
-
-    saveFill(payload)
-      .then(() => {
-        window.location.href = `${CONFIRM_URL}?ref=${encodeURIComponent(ref)}`;
-      })
+    saveFill(collectPayload(newClientRef(), paymentMethod))
+    
+      .then(() => { window.location.href = CONFIRM_URL; })
       .catch(err => {
         isSaving = false;
         alert(err instanceof TypeError
@@ -806,7 +746,7 @@ function saveWithoutPaying(paymentMethod = "upi") {
         payBtn.disabled = false;
         payBtn.innerText = "Continue to Pay";
       });
-}
+  }
 
   /* =========================================================
      PENDING PAYMENT RECORD
@@ -917,27 +857,10 @@ function saveWithoutPaying(paymentMethod = "upi") {
     writePending(record);
   }
 
-
-function finishReturn(result) {
-    const ref = activeRecord?.ref;
-
+  function finishReturn(result) {
     clearPending();
-
-    if (!ref) {
-        alert("Refuel reference is missing. Please check your vehicle log.");
-        window.location.href = "vehicle-log.php";
-        return;
-    }
-
-    window.location.href =
-        `${CONFIRM_URL}?ref=${encodeURIComponent(ref)}&pay=${encodeURIComponent(result)}`;
-}
-
-
-  // function finishReturn(result) {
-  //   clearPending();
-  //   window.location.href = `${CONFIRM_URL}?pay=${encodeURIComponent(result)}`;
-  // }
+    window.location.href = `${CONFIRM_URL}?pay=${encodeURIComponent(result)}`;
+  }
 
   function showNotPaid() {
     setReturnSheet(
@@ -1315,7 +1238,7 @@ function finishReturn(result) {
     }
 
     const missingOdometer  = odometerInput.value.trim() === "";
-    
+    // const missingFillLevel = selectedFillReference === null;
 
         const missingFillLevel = IS_EV
       ? (readPct(batteryStartInput) === null || readPct(batteryEndInput) === null)

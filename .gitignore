@@ -36,8 +36,5 @@ upload-keystore.jks
 # Local configuration / secrets
 # ========================
 config.php
-# for the vendoe 
 /vendor/
-
-# for the razorpay
 /dashbord/asset/api/helpers/razorpay_config.php

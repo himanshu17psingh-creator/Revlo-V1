@@ -45,151 +45,12 @@ if (!$userId) {
  $userId = (int)$userId;
 
 /* ── ACTIVE VEHICLE ── */
-
-
-/* ── ACTIVE WORKSPACE ── */
-
-// $workspaceType = $_SESSION['active_workspace_type'] ?? 'individual';
-// $workspaceId   = (int) ($_SESSION['active_workspace_id'] ?? $userId);
-
-// /* Confirm that this user is allowed to access the selected workspace. */
-// $workspaceAllowed = false;
-
-// $availableWorkspaces = $_SESSION['available_workspaces'] ?? [];
-
-// foreach ($availableWorkspaces as $workspace) {
-//     if (
-//         ($workspace['workspace_type'] ?? '') === $workspaceType &&
-//         (int) ($workspace['workspace_id'] ?? 0) === $workspaceId
-//     ) {
-//         $workspaceAllowed = true;
-//         break;
-//     }
-// }
-
-// if (!$workspaceAllowed) {
-//     $workspaceType = 'individual';
-//     $workspaceId   = $userId;
-
-//     $_SESSION['active_workspace_type'] = 'individual';
-//     $_SESSION['active_workspace_id']   = $userId;
-// }
-
-
-
-/* ── ACTIVE WORKSPACE ── */
-
-$workspaceType = $_SESSION['active_workspace_type'] ?? 'individual';
-$workspaceId   = (int) ($_SESSION['active_workspace_id'] ?? $userId);
-
-/* Verify the selected workspace against the database. */
-
-$workspaceAllowed = false;
-
-/* Every user owns exactly one Individual Workspace. */
-if ($workspaceType === 'individual') {
-
-    $workspaceAllowed = ($workspaceId === $userId);
-
-}
-
-/* Organisation Workspace: only its active owner is allowed for now. */
-elseif ($workspaceType === 'organisation') {
-
-    $orgStmt = $conn->prepare("
-        SELECT id
-        FROM fleet_organizations
-        WHERE id = ?
-          AND created_by_user_id = ?
-          AND status = 'active'
-        LIMIT 1
-    ");
-
-    if ($orgStmt) {
-
-        $orgStmt->bind_param("ii", $workspaceId, $userId);
-        $orgStmt->execute();
-
-        $workspaceAllowed = ($orgStmt->get_result()->num_rows > 0);
-
-        $orgStmt->close();
-    }
-}
-
-/* Invalid workspace: safely return to Individual Workspace. */
-if (!$workspaceAllowed) {
-
-    $workspaceType = 'individual';
-    $workspaceId   = $userId;
-
-    $_SESSION['active_workspace_type'] = 'individual';
-    $_SESSION['active_workspace_id']   = $userId;
-}
-
-
-/* ── ACTIVE VEHICLE ── */
-
-if ($workspaceType === 'organisation') {
-
-    $vehicleScopeJoin = "
-        INNER JOIN fleet_organization_vehicles fov
-            ON fov.vehicle_id = v.id
-    ";
-
-    $vehicleScopeCondition = "fov.organization_id = ?";
-
-} else {
-
-    $vehicleScopeJoin = "";
-
-    $vehicleScopeCondition = "v.user_id = ?";
-}
-
-/* Get the requested or previously active vehicle. */
-// $vehicleId = $_GET['vehicle_id']
-//     ?? ($_SESSION['active_vehicle_id'] ?? null);
-
-
-
-/* Get the active vehicle separately for each workspace. */
-
-$activeVehicleSessionKey =
-    'active_vehicle_id_' . $workspaceType . '_' . $workspaceId;
-
-/* An explicitly requested vehicle takes priority. */
-if (isset($_GET['vehicle_id'])) {
-
-    $vehicleId = (int) $_GET['vehicle_id'];
-
-} else {
-
-    $vehicleId = $_SESSION[$activeVehicleSessionKey] ?? null;
-
-    /*
-     * Preserve the existing Individual Workspace selection
-     * for compatibility with the current dashboard.
-     */
-    if (!$vehicleId && $workspaceType === 'individual') {
-        $vehicleId = $_SESSION['active_vehicle_id'] ?? null;
-    }
-}
-
+ $vehicleId = $_GET['vehicle_id'] ?? ($_SESSION['active_vehicle_id'] ?? null);
 
 if (!$vehicleId) {
-
-    $sql = "
-        SELECT v.id
-        FROM vehicles v
-        $vehicleScopeJoin
-        WHERE $vehicleScopeCondition
-        ORDER BY v.created_at ASC
-        LIMIT 1
-    ";
-
-    $s = $conn->prepare($sql);
-    $s->bind_param("i", $workspaceId);
+    $s = $conn->prepare("SELECT id FROM vehicles WHERE user_id = ? ORDER BY created_at ASC LIMIT 1");
+    $s->bind_param("i", $userId);
     $s->execute();
-
     $row = $s->get_result()->fetch_assoc();
     $vehicleId = $row['id'] ?? null;
 }
@@ -201,22 +62,12 @@ if (!$vehicleId) {
     return;
 }
 
-$vehicleId = (int) $vehicleId;
+ $vehicleId = (int)$vehicleId;
 
-/* ── VEHICLE ACCESS CHECK ── */
-
-$sql = "
-    SELECT v.id
-    FROM vehicles v
-    $vehicleScopeJoin
-    WHERE v.id = ?
-      AND $vehicleScopeCondition
-    LIMIT 1
-";
-
-$chk = $conn->prepare($sql);
-$chk->bind_param("ii", $vehicleId, $workspaceId);
-$chk->execute();
+/* ── OWNERSHIP CHECK ── */
+ $chk = $conn->prepare("SELECT id FROM vehicles WHERE id = ? AND user_id = ?");
+ $chk->bind_param("ii", $vehicleId, $userId);
+ $chk->execute();
 
 if ($chk->get_result()->num_rows === 0) {
     $result = ["success" => false, "message" => "Unauthorized vehicle"];
@@ -225,29 +76,16 @@ if ($chk->get_result()->num_rows === 0) {
     return;
 }
 
-// $_SESSION['active_vehicle_id'] = $vehicleId;
-
-$_SESSION[$activeVehicleSessionKey] = $vehicleId;
-
-/* Keep the legacy session key for Individual Workspace compatibility. */
-if ($workspaceType === 'individual') {
-    $_SESSION['active_vehicle_id'] = $vehicleId;
-}
-
-
-
+ $_SESSION['active_vehicle_id'] = $vehicleId;
 
 /* ── 1. ACTIVE VEHICLE ── */
 
-
 $vStmt = $conn->prepare("
     SELECT
-        v.id,
-        v.name,
-        v.reg_no,
-        ft.code AS fuel_type_code,
-        ft.display_name AS fuel_type,
-        vt.display_name AS vehicle_type,
+        v.id, v.name, v.reg_no,
+        ft.code           AS fuel_type_code,
+        ft.display_name   AS fuel_type,
+        vt.display_name   AS vehicle_type,
         vt.category,
         v.purchase_date,
         v.insurance_valid_till,
@@ -263,33 +101,35 @@ $vStmt = $conn->prepare("
         v.tank_capacity,
         v.capacity_unit,
         v.image_path,
+
         v.insurance_cost,
         v.insurance_type,
         v.insurance_policy_start_date,
         v.payd_km_slab,
         v.payd_rate_per_km,
+
         v.road_tax,
         v.road_tax_type,
+
         v.is_financed,
         v.emi_amount,
         v.emi_months_remaining,
+
         v.earning_type,
         v.earnings_frequency,
         v.rent_frequency
+
     FROM vehicles v
-    $vehicleScopeJoin
-    LEFT JOIN fuel_types ft
-        ON ft.id = v.fuel_type_id
-    LEFT JOIN vehicle_types vt
-        ON vt.id = v.vehicle_type_id
-    WHERE v.id = ?
-      AND $vehicleScopeCondition
+    LEFT JOIN fuel_types    ft ON ft.id = v.fuel_type_id
+    LEFT JOIN vehicle_types vt ON vt.id = v.vehicle_type_id
+    WHERE v.id = ? AND v.user_id = ?
     LIMIT 1
 ");
 
-$vStmt->bind_param("ii", $vehicleId, $workspaceId);
-$vStmt->execute();
-$vehicle = $vStmt->get_result()->fetch_assoc();
+
+ $vStmt->bind_param("ii", $vehicleId, $userId);
+ $vStmt->execute();
+ $vehicle = $vStmt->get_result()->fetch_assoc();
 
 if (!$vehicle) {
     $result = ["success" => false, "message" => "Vehicle not found"];
@@ -299,82 +139,56 @@ if (!$vehicle) {
 }
 
 /* ── 2. ALL VEHICLES (switcher) — unchanged ── */
-
-/* ── 2. ALL VEHICLES (switcher) ── */
-
-$allSql = "
+ $allStmt = $conn->prepare("
     SELECT
         v.id, v.name, v.reg_no,
         ft.display_name AS fuel_type,
         vt.display_name AS vehicle_type,
         vt.category, v.image_path
     FROM vehicles v
-    $vehicleScopeJoin
-    LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
+    LEFT JOIN fuel_types    ft ON ft.id = v.fuel_type_id
     LEFT JOIN vehicle_types vt ON vt.id = v.vehicle_type_id
-    WHERE $vehicleScopeCondition
+    WHERE v.user_id = ?
     ORDER BY v.created_at ASC
-";
-
-$allStmt = $conn->prepare($allSql);
-$allStmt->bind_param("i", $workspaceId);
-$allStmt->execute();
-
-$allRes = $allStmt->get_result();
-$vehicles = [];
-
+");
+ $allStmt->bind_param("i", $userId);
+ $allStmt->execute();
+ $allRes   = $allStmt->get_result();
+ $vehicles = [];
 while ($row = $allRes->fetch_assoc()) {
-    $row['fuel_type'] = !empty($row['fuel_type']) ? $row['fuel_type'] : '—';
+    $row['fuel_type']    = !empty($row['fuel_type'])    ? $row['fuel_type']    : '—';
     $row['vehicle_type'] = !empty($row['vehicle_type']) ? $row['vehicle_type'] : '—';
     $vehicles[] = $row;
 }
 
-/* ── 3. REFUELS ── */
-
-$rSql = "
-    SELECT
-        id,
-        fuel_cost,
-        fuel_price,
-        fuel_liters,
-        fuel_unit,
-        odometer_km,
-        fill_reference,
-        DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
+/* ── 3. REFUELS ──
+ */
+ $rStmt = $conn->prepare("
+    SELECT id, fuel_cost, fuel_price, fuel_liters, fuel_unit, odometer_km,
+           fill_reference,
+           DATE_FORMAT(created_at, '%Y-%m-%d') AS created_at
     FROM refuels
-    WHERE vehicle_id = ?
-      AND user_id = ?
+    WHERE vehicle_id = ? AND user_id = ?
     ORDER BY created_at DESC, id DESC
     LIMIT 60
-";
-
-$rStmt = $conn->prepare($rSql);
-
-$rStmt->bind_param("ii", $vehicleId, $userId);
-
-$rStmt->execute();
-
-$rRes = $rStmt->get_result();
-$refuels = [];
-
+");
+ $rStmt->bind_param("ii", $vehicleId, $userId);
+ $rStmt->execute();
+ $rRes    = $rStmt->get_result();
+ $refuels = [];
 while ($row = $rRes->fetch_assoc()) {
-
     $refuels[] = [
         "id"            => (int)$row['id'],
         "fuelCost"      => (float)$row['fuel_cost'],
         "fuelPrice"     => (float)$row['fuel_price'],
         "fuelLiters"    => (float)$row['fuel_liters'],
         "fuelUnit"      => $row['fuel_unit'] ?? 'liter',
-        "odometerKm"    => $row['odometer_km'] !== null
-            ? (float)$row['odometer_km'] : null,
-        "fillReference" => $row['fill_reference'] !== null
-            ? (float)$row['fill_reference'] : null,
+        "odometerKm"    => $row['odometer_km']    !== null ? (float)$row['odometer_km']    : null,
+        "fillReference" => $row['fill_reference'] !== null ? (float)$row['fill_reference'] : null,
         "createdAt"     => $row['created_at']
     ];
 }
-
-$refuels = array_reverse($refuels);
-
+ $refuels = array_reverse($refuels);
 
 /* ── 4. SERVICES — unchanged ── */
 
@@ -557,32 +371,18 @@ $pollutionExpiry = $vehicle['pollution_expiry'] ?? null;
 
 /* ── END TEMPORARY TEST ── */
 
+// for the avg cache 
 
-
-
+/* ── CACHE avgMileage ON THE VEHICLE ROW ──
+   save-refuel.php reads this to estimate fuel burned between
+   fills without duplicating checkpoint logic. Only written when
+   avgMileage is a real number — never overwrite a good cached
+   value with null just because this window came up empty. ── */
 if ($metrics['avgMileage'] !== null) {
-
-    $cacheSql = "
-        UPDATE vehicles v
-        $vehicleScopeJoin
-        SET v.cached_avg_mileage = ?
-        WHERE v.id = ?
-          AND $vehicleScopeCondition
-    ";
-
-    $cacheStmt = $conn->prepare($cacheSql);
-
-    $cacheStmt->bind_param(
-        "dii",
-        $metrics['avgMileage'],
-        $vehicleId,
-        $workspaceId
-    );
-
+    $cacheStmt = $conn->prepare("UPDATE vehicles SET cached_avg_mileage = ? WHERE id = ?");
+    $cacheStmt->bind_param("di", $metrics['avgMileage'], $vehicleId);
     $cacheStmt->execute();
-    $cacheStmt->close();
 }
-
 
 /* ── BUILD FINAL RESPONSE ── */
  $dashData = [

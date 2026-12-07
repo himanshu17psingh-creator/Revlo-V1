@@ -36,33 +36,6 @@ if (!$user_id) {
 
 $user_id = (int)$user_id;
 
-
-// for the csrf 
-
-
-/* =========================
-   CSRF VALIDATION
-========================= */
-
-$csrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-$sessionToken = $_SESSION['csrf_token'] ?? '';
-
-if (
-    !is_string($csrfToken) ||
-    !is_string($sessionToken) ||
-    $sessionToken === '' ||
-    !hash_equals($sessionToken, $csrfToken)
-) {
-    ob_end_clean();
-
-    echo json_encode([
-        "success" => false,
-        "message" => "Security validation failed. Please refresh the page and try again."
-    ]);
-
-    exit;
-}
-
 /* =========================
    VEHICLE
    Prefer the value sent explicitly by the client (window.activeVehicleId),
@@ -70,148 +43,19 @@ if (
    a vehicle_id that doesn't belong to this user is rejected.
 ========================= */
 
-
-/* =========================
-   VEHICLE — WORKSPACE AWARE
-========================= */
-
-$workspaceType = $_SESSION['active_workspace_type'] ?? 'individual';
-$workspaceId = (int) ($_SESSION['active_workspace_id'] ?? $user_id);
-
-$activeVehicleSessionKey =
-    'active_vehicle_id_' . $workspaceType . '_' . $workspaceId;
-
-/* Get the requested vehicle ID. */
-
 $vehicle_id = null;
 
 if (isset($data['vehicle_id']) && is_numeric($data['vehicle_id'])) {
-    $vehicle_id = (int) $data['vehicle_id'];
-} else {
-    $vehicle_id = (int) ($_SESSION[$activeVehicleSessionKey] ?? 0);
-
-    if (!$vehicle_id && $workspaceType === 'individual') {
-        $vehicle_id = (int) ($_SESSION['active_vehicle_id'] ?? 0);
-    }
+    $vehicle_id = (int)$data['vehicle_id'];
+} elseif (!empty($_SESSION['active_vehicle_id'])) {
+    $vehicle_id = (int)$_SESSION['active_vehicle_id'];
 }
 
 if (!$vehicle_id) {
     ob_end_clean();
-    echo json_encode([
-        "success" => false,
-        "message" => "No active vehicle"
-    ]);
+    echo json_encode(["success" => false, "message" => "No active vehicle"]);
     exit;
 }
-
-/* Validate vehicle against the selected workspace. */
-
-if ($workspaceType === 'individual' && $workspaceId === $user_id) {
-
-    $stmt = $conn->prepare("
-        SELECT
-            v.fuel_type,
-            v.tank_capacity,
-            v.cached_avg_mileage,
-            ft.code AS fuel_code
-        FROM vehicles v
-        LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
-        WHERE v.id = ?
-          AND v.user_id = ?
-        LIMIT 1
-    ");
-
-    if ($stmt) {
-        $stmt->bind_param("ii", $vehicle_id, $user_id);
-    }
-
-} elseif ($workspaceType === 'organisation' && $workspaceId > 0) {
-
-    $stmt = $conn->prepare("
-        SELECT
-            v.fuel_type,
-            v.tank_capacity,
-            v.cached_avg_mileage,
-            ft.code AS fuel_code
-        FROM fleet_organization_vehicles fov
-        INNER JOIN vehicles v
-            ON v.id = fov.vehicle_id
-        LEFT JOIN fuel_types ft
-            ON ft.id = v.fuel_type_id
-        INNER JOIN fleet_organizations fo
-            ON fo.id = fov.organization_id
-        WHERE v.id = ?
-          AND fov.organization_id = ?
-          AND fov.status = 'active'
-          AND fo.created_by_user_id = ?
-          AND fo.status = 'active'
-        LIMIT 1
-    ");
-
-    if ($stmt) {
-        $stmt->bind_param("iii", $vehicle_id, $workspaceId, $user_id);
-    }
-
-} else {
-    $stmt = false;
-}
-
-/* Handle validation errors. */
-
-if (!$stmt) {
-    ob_end_clean();
-    echo json_encode([
-        "success" => false,
-        "message" => "Unable to validate vehicle."
-    ]);
-    exit;
-}
-
-$stmt->execute();
-$vehicle = $stmt->get_result()->fetch_assoc();
-$stmt->close();
-
-if (!$vehicle) {
-
-    unset($_SESSION[$activeVehicleSessionKey]);
-
-    if (
-        $workspaceType === 'individual' &&
-        (int) ($_SESSION['active_vehicle_id'] ?? 0) === $vehicle_id
-    ) {
-        unset($_SESSION['active_vehicle_id']);
-    }
-
-    ob_end_clean();
-    echo json_encode([
-        "success" => false,
-        "message" => "Vehicle not found in the active workspace."
-    ]);
-    exit;
-}
-
-/* Save the selected vehicle for this workspace. */
-
-$_SESSION[$activeVehicleSessionKey] = $vehicle_id;
-
-if ($workspaceType === 'individual') {
-    $_SESSION['active_vehicle_id'] = $vehicle_id;
-}
-
-
-// $vehicle_id = null;
-
-// if (isset($data['vehicle_id']) && is_numeric($data['vehicle_id'])) {
-//     $vehicle_id = (int)$data['vehicle_id'];
-// } elseif (!empty($_SESSION['active_vehicle_id'])) {
-//     $vehicle_id = (int)$_SESSION['active_vehicle_id'];
-// }
-
-// if (!$vehicle_id) {
-//     ob_end_clean();
-//     echo json_encode(["success" => false, "message" => "No active vehicle"]);
-//     exit;
-// }
 
 /* =========================
    VEHICLE INFO (+ OWNERSHIP CHECK)
@@ -223,41 +67,46 @@ if ($workspaceType === 'individual') {
 ========================= */
 
 
+$stmt = $conn->prepare("
+    SELECT v.fuel_type, v.tank_capacity, v.cached_avg_mileage, ft.code AS fuel_code
+    FROM vehicles v
+    LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
+    WHERE v.id = ? AND v.user_id = ?
+    LIMIT 1
+");
+
 // $stmt = $conn->prepare("
-//     SELECT v.fuel_type, v.tank_capacity, v.cached_avg_mileage, ft.code AS fuel_code
-//     FROM vehicles v
-//     LEFT JOIN fuel_types ft ON ft.id = v.fuel_type_id
-//     WHERE v.id = ? AND v.user_id = ?
+//     SELECT fuel_type, tank_capacity, cached_avg_mileage
+//     FROM vehicles
+//     WHERE id = ? AND user_id = ?
 //     LIMIT 1
 // ");
 
+if (!$stmt) {
+    ob_end_clean();
+    echo json_encode(["success" => false, "message" => "DB prepare error: " . $conn->error]);
+    exit;
+}
 
+$stmt->bind_param("ii", $vehicle_id, $user_id);
+$stmt->execute();
+$vehicle = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
-// if (!$stmt) {
-//     ob_end_clean();
-//     echo json_encode(["success" => false, "message" => "DB prepare error: " . $conn->error]);
-//     exit;
-// }
+if (!$vehicle) {
+    /*
+       Either the vehicle doesn't exist, or it doesn't belong to this
+       user. Also clear any stale session pointer so the next page
+       load re-picks a valid vehicle instead of repeating this error.
+    */
+    if (isset($_SESSION['active_vehicle_id']) && (int)$_SESSION['active_vehicle_id'] === $vehicle_id) {
+        $_SESSION['active_vehicle_id'] = null;
+    }
 
-// $stmt->bind_param("ii", $vehicle_id, $user_id);
-// $stmt->execute();
-// $vehicle = $stmt->get_result()->fetch_assoc();
-// $stmt->close();
-
-// if (!$vehicle) {
-//     /*
-//        Either the vehicle doesn't exist, or it doesn't belong to this
-//        user. Also clear any stale session pointer so the next page
-//        load re-picks a valid vehicle instead of repeating this error.
-//     */
-//     if (isset($_SESSION['active_vehicle_id']) && (int)$_SESSION['active_vehicle_id'] === $vehicle_id) {
-//         $_SESSION['active_vehicle_id'] = null;
-//     }
-
-//     ob_end_clean();
-//     echo json_encode(["success" => false, "message" => "Vehicle not found"]);
-//     exit;
-// }
+    ob_end_clean();
+    echo json_encode(["success" => false, "message" => "Vehicle not found"]);
+    exit;
+}
 
 $fuel_type          = $vehicle['fuel_type'] ?? null;
 $tank_capacity      = (float)($vehicle['tank_capacity'] ?? 0);

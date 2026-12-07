@@ -16,16 +16,19 @@
 
     function setBilling(mode) {
         section.setAttribute('data-billing', mode);
+
         billingButtons.forEach(function (btn) {
             var active = btn.getAttribute('data-billing-btn') === mode;
             btn.classList.toggle('is-active', active);
             btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
+
         planLinks.forEach(function (link) {
             var href = link.getAttribute('data-href-' + mode);
             if (href) link.setAttribute('href', href);
         });
     }
+
     billingButtons.forEach(function (btn) {
         btn.addEventListener('click', function () {
             setBilling(btn.getAttribute('data-billing-btn'));
@@ -38,8 +41,6 @@
     var dialog = document.getElementById('fleetDialog');
     var form   = document.getElementById('fleetForm');
     var status = document.getElementById('fleetStatus');
-
-    // for the duplicate handling a separate submission lock so even repeated form submissions (including pressing Enter) cannot create duplicate enquiries
     if (!dialog || !form || !status) return;
 
     function openDialog() {
@@ -74,18 +75,15 @@
     });
 
     form.addEventListener('submit', function (e) {
-        e.preventDefault(); 
-        // for the duplicate handling 
-        if (isSubmitting) return;
+        e.preventDefault();
 
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
         }
 
-        // var submitBtn = form.querySelector('.fleet-submit');
-        // submitBtn.disabled = true;
-
+        var submitBtn = form.querySelector('.fleet-submit');
+        submitBtn.disabled = true;
         status.className = 'fleet-status';
         status.textContent = 'Sending...';
 
@@ -112,15 +110,8 @@
                 status.className = 'fleet-status is-error';
                 status.textContent = err.message || 'Could not send. Please try again.';
             })
-
             .then(function () {
-    isSubmitting = false;
-
-    if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Send enquiry';
-    }
-});
-            
+                submitBtn.disabled = false;
+            });
     });
 })();

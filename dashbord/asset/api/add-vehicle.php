@@ -67,73 +67,10 @@ if (!$conn) {
    user_id comes ONLY from the session — never trust a POSTed
    hidden field for identity; it can be edited in devtools.
 */
-
 if (!isset($_SESSION['user_id'])) {
     jsonResponse(false, "Unauthorized — please log in again");
 }
-
 $userId = (int) $_SESSION['user_id'];
-
-/* ---------- CSRF VALIDATION ---------- */
-
-$sessionToken = $_SESSION['csrf_token'] ?? '';
-$submittedToken = $_POST['csrf_token'] ?? '';
-
-if (
-    !is_string($sessionToken) ||
-    !is_string($submittedToken) ||
-    $sessionToken === '' ||
-    $submittedToken === '' ||
-    !hash_equals($sessionToken, $submittedToken)
-) {
-    jsonResponse(false, "Invalid security token. Please refresh and try again.");
-}
-
-/* ---------- ACTIVE WORKSPACE ---------- */
-
-$workspaceType = $_SESSION['active_workspace_type'] ?? 'individual';
-$workspaceId = (int) ($_SESSION['active_workspace_id'] ?? $userId);
-
-/* Individual Workspace validation */
-if ($workspaceType === 'individual') {
-
-    if ($workspaceId !== $userId) {
-        jsonResponse(false, "Invalid Individual Workspace.");
-    }
-
-/* Organisation Workspace validation */
-} elseif ($workspaceType === 'organisation') {
-
-    $orgStmt = $conn->prepare("
-        SELECT id
-        FROM fleet_organizations
-        WHERE id = ?
-          AND created_by_user_id = ?
-          AND status = 'active'
-        LIMIT 1
-    ");
-
-    if (!$orgStmt) {
-        jsonResponse(false, "Unable to verify Organisation Workspace.");
-    }
-
-    $orgStmt->bind_param("ii", $workspaceId, $userId);
-    $orgStmt->execute();
-
-    $orgExists = $orgStmt->get_result()->num_rows > 0;
-    $orgStmt->close();
-
-    if (!$orgExists) {
-        jsonResponse(false, "You are not authorised to use this Organisation Workspace.");
-    }
-
-} else {
-    jsonResponse(false, "Invalid workspace selection.");
-}
-// if (!isset($_SESSION['user_id'])) {
-//     jsonResponse(false, "Unauthorized — please log in again");
-// }
-// $userId = (int) $_SESSION['user_id'];
 
 /* ---------- REQUIRED FIELDS ---------- */
 $required = ['vehicle_type_id', 'fuel_type_id', 'vehicle_name', 'registration_number'];
@@ -600,33 +537,6 @@ if (!$stmt->execute()) {
 
 $newVehicleId = $stmt->insert_id;
 
-// for the fleet 
-
-// Link the newly created vehicle to the active Organisation Workspace.
-if ($workspaceType === 'organisation') {
-
-    $orgVehicleStmt = $conn->prepare("
-        INSERT INTO fleet_organization_vehicles
-            (organization_id, vehicle_id, status)
-        VALUES (?, ?, 'active')
-    ");
-
-    if (!$orgVehicleStmt) {
-        $conn->rollback();
-        jsonResponse(false, "Unable to prepare organisation vehicle link.");
-    }
-
-    $orgVehicleStmt->bind_param("ii", $workspaceId, $newVehicleId);
-
-    if (!$orgVehicleStmt->execute()) {
-        $orgVehicleStmt->close();
-        $conn->rollback();
-        jsonResponse(false, "Unable to link vehicle to Organisation Workspace.");
-    }
-
-    $orgVehicleStmt->close();
-}
-
 /* ---------- ASSIGNMENT DETAILS (driver / rented_out / contract) ---------- */
 if ($usageMode !== 'self') {
     $aSql = "INSERT INTO vehicle_assignments
@@ -657,16 +567,7 @@ $conn->commit();
 // Make this the active vehicle immediately so the dashboard the
 // user lands on next shows the vehicle they just added, not an
 // old one or a "no active vehicle" empty state.
-// $_SESSION['active_vehicle_id'] = $newVehicleId;
-
-$activeVehicleSessionKey = 'active_vehicle_id_' . $workspaceType . '_' . $workspaceId;
-
-$_SESSION[$activeVehicleSessionKey] = $newVehicleId;
-
-// Keep the legacy session key for Individual Workspace compatibility.
-if ($workspaceType === 'individual') {
-    $_SESSION['active_vehicle_id'] = $newVehicleId;
-}
+$_SESSION['active_vehicle_id'] = $newVehicleId;
 
 jsonResponse(true, "Vehicle added successfully", ["vehicle_id" => $newVehicleId]);
 

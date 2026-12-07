@@ -99,7 +99,7 @@ $revloLegalLine = '';
                     Questions about Revlo, fleets or driver registration?
                     Write to us and we'll reply.
                 </p>
-                <a class="site-footer__email" href="mailto:support@revlo.cc">support@revlo.cc</a>
+                <a class="site-footer__email" href="mailto:support@revlo.in">support@revlo.in</a>
                 <a class="site-footer__demo"
                    href="mailto:support@revlo.in?subject=Revlo%20demo%20request">Book a demo</a>
             </div>

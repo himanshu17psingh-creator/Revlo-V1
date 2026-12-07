@@ -80,38 +80,21 @@ async function verifyOTP() {
     const result = await confirmationResult.confirm(otp);
     const uid    = result.user.uid;
 
+    const res  = await fetch('dashbord/asset/api/save-user.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid, mobile, name })
+    });
 
-const res = await fetch('dashbord/asset/api/save-user.php', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  credentials: 'same-origin',
-  body: JSON.stringify({
-    uid,
-    mobile,
-    name
-  })
-});
+    const data = await res.json();
 
-const data = await res.json();
-
-if (data.success && data.redirect) {
-
-  window.location.href = data.redirect;
-
-} else {
-
-  showError(
-    'error-msg-otp',
-    data.message || 'Registration failed.'
-  );
-
-  btn.textContent = 'Verify & Create Account';
-  btn.disabled = false;
-}
-
-    
+    if (data.success) {
+      window.location.href = 'dashbord/asset/add-vehicle.php';
+    } else {
+      showError('error-msg-otp', data.message || 'Registration failed.');
+      btn.textContent = 'Verify & Create Account';
+      btn.disabled = false;
+    }
   } catch (err) {
     console.error(err);
     showError('error-msg-otp', 'Invalid OTP. Please try again.');
